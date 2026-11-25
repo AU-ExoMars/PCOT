@@ -39,10 +39,59 @@ To make a new release, follow this checklist.
     owner of the project, in a `[pypi]` section of `~/.pypirc`.
 	1. Check out the release commit with a clean working tree, and delete any old files in **dist**
 	2. Run **poetry build**, which creates a wheel and a source archive in **dist**
-	3. Run **twine check dist/\*** to check the package metadata
-	4. Run **twine upload dist/\***
+	3. Run `twine check dist/*` to check the package metadata
+	4. Run `twine upload dist/*`
 	5. Check https://pypi.org/project/pcot/ shows the new version, and test it with **pip install pcot** in a fresh environment
 	6. A version can never be uploaded twice, even if it's deleted from PyPI. If anything is wrong, fix it and release a new version. To try a release first, upload a pre-release version (e.g. "1.2.0rc1"), which pip only installs if asked with **pip install --pre pcot**.
 	
 
 
+
+## Release candidates
+
+A release candidate (e.g. "1.2.0rc1") is a trial release on PyPI, so that people can install and test
+a release before it's final. It's made from the development branch rather than master, and the
+documentation site isn't updated. pip only installs it if asked for it by version or with **--pre**.
+The commands below are for PowerShell, in the PCOT conda environment; replace "1.2.0rc1" with the
+real version.
+
+1. Prepare the branch:
+	1. Check out the development branch and pull, so it matches the repository
+	2. Run **pytest** and check that all the tests pass
+	3. Run **git status --short src** and check that it prints nothing. **poetry build** packages
+	   everything in **src/pcot**, so any stray files there would be uploaded too.
+	4. Run **poetry lock --check** to check that **poetry.lock** matches **pyproject.toml**
+2. Set the version:
+	1. Change the first word of **src/pcot/VERSION.txt** to the new version, keeping the date (or
+	   "TBD") and codename, e.g. `1.2.0rc1 TBD NINE LADIES`
+	2. Set the same version in **pyproject.toml**, e.g. `version = "1.2.0rc1"`
+	3. Run **pytest tests/config/test_version_check.py**
+	4. Commit with "version bump for 1.2.0rc1" and push
+3. Build the package:
+	1. Delete any old files in **dist**: `Remove-Item dist\* -ErrorAction SilentlyContinue`
+	2. Run `poetry build`. **dist** should then hold just a wheel and a source archive for the
+	   new version.
+	3. Run `uvx twine check dist\*` to check the package metadata. If **uvx** isn't available,
+	   install twine with `pip install twine` and run `twine` directly.
+4. Try it on [TestPyPI](https://test.pypi.org/project/pcot/) (optional, but cheap). This needs a
+   TestPyPI token in a `[testpypi]` section of `~/.pypirc`.
+	1. Run `uvx twine upload --repository testpypi dist\*`
+	2. Check that the project page on TestPyPI shows the README properly, including the logo
+	3. Make a new environment: `conda create -n pcotrc python=3.12`, then `conda activate pcotrc`
+	4. Install the candidate into it. TestPyPI doesn't have PCOT's dependencies, so pip is told to
+	   get them from PyPI: `pip install --index-url https://test.pypi.org/simple/ --extra-index-url
+	   https://pypi.org/simple/ pcot==1.2.0rc1 jupyterlab`
+	5. Run `pcot` and check that it reports the right version in its title bar and About box
+	6. If you use notebooks, also check that an image and a set of spectra display in one
+	7. If anything is wrong, fix it and start again with the next candidate number (e.g. "1.2.0rc2"):
+	   a version can't be uploaded twice, to TestPyPI or to PyPI
+5. Upload to [PyPI](https://pypi.org/project/pcot/) - the same files, without building again - with
+   `uvx twine upload dist\*`. Then check the project page shows the new version, and test it in a
+   new environment with **pip install --pre pcot==1.2.0rc1**.
+6. Tag the release with `git tag v1.2.0rc1`, and push the tag with `git push origin v1.2.0rc1`.
+   If you like, also make a GitHub release from the tag, with the pre-release flag set (see step 13
+   above).
+
+Don't merge into master or upload the documentation for a release candidate - those are done for the
+final release, which follows the full procedure above with the version set back to the plain number
+(e.g. "1.2.0") and the release date filled in.
