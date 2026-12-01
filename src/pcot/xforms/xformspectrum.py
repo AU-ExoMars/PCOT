@@ -347,6 +347,7 @@ class TabSpectrum(ui.tabs.Tab):
             self.w.labelFontSpin.setValue(self.node.params.labelFontSize)
             self.w.ignorePixSD.setChecked(self.node.params.ignorePixSD)
             self.w.fixedYBox.setChecked(self.node.params.fixedYAxis)
-            self.w.annotateCombo.setCurrentIndex(annotateModes.index(self.node.params.annotate))
+            # legacy "linefwhm" mode is no longer in the combo, so show it as "line"
+            self.w.annotateCombo.setCurrentIndex(min(annotateModes.index(self.node.params.annotate), 1))
             self.w.wvUnitsCombo.setCurrentText(self.node.params.wavelength_units)
             self.w.yAxisLabel.setText(self.node.params.y_label)
