@@ -24,9 +24,9 @@ class RGBInputMethod(InputMethod):
         super().__init__(inp)
         self.fname = None
         self.mapping = ChannelMapping()
-        self.debayer_algo = "NONE"
+        self.debayer_algo = "NONE"  # no debayer by default
         self.debayer_pattern = pcot.config.data.defaultbayerpattern
-        self.camera = "NONE"
+        self.camera = "NONE"  # bands are named R, G, B rather than camera filters
         self.neg_method = "Leave"
         # whether readData() has actually run this session - False for a document just loaded from
         # a .pcot file, where the image data is cached and the file hasn't really been re-read. Used
@@ -43,7 +43,8 @@ class RGBInputMethod(InputMethod):
         return load.rgb(self.fname,
                         self.input.idx if self.input else None,
                         self.mapping,
-                        self.debayer_algo, self.debayer_pattern, None if self.camera=="NONE" else self.camera,
+                        self.debayer_algo, self.debayer_pattern,
+                        None if self.camera=="NONE" else self.camera,
                         self.neg_method)
 
     def getName(self):

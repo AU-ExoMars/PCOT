@@ -250,9 +250,55 @@ class Document:
         """set graph's input to a PARC"""
         return self.setInputData(inputidx, inputs.Input.PARC, lambda method: method.setFileAndItem(fname, itemname))
 
-    def setInputRGB(self, inputidx, fname):
-        """set graph's input to RGB"""
-        return self.setInputData(inputidx, inputs.Input.RGB, lambda method: method.setFileName(fname))
+    def setInputRGB(self, inputidx, fname, debayer_algo=None,
+                    debayer_pattern=None, camera=None, neg_method=None):
+        """
+        set graph's input to RGB. Any of the optional arguments left as None keep the input's
+        existing setting (the defaults for a new document). String arguments are case-insensitive.
+        - fname: the filename to load
+        - debayer_algo: "NONE" or a debayering algorithm from DEBAYER_ALGOS (see pcot.utils.demosaicing).
+          If the image is multiband, only the first band will be used.
+        - debayer_pattern: the pattern of the pixels for debayering, from VALID_BAYER_PATTERNS
+          (see pcot.utils.demosaicing).
+        - camera: "NONE" or the name of a camera, which must have R, G and B filters.
+        - neg_method: "Leave" to leave untouched, otherwise one of NEGATIVE_PROCESSING_METHODS
+          (see pcot.utils.demosaicing)
+
+        Raises ValueError if any of the optional arguments is invalid, in which case the input is
+        not changed. Otherwise returns None on success or an error message if the load fails.
+        """
+        from pcot.utils.demosaicing import DEBAYER_ALGOS, VALID_BAYER_PATTERNS, NEGATIVE_PROCESSING_METHODS
+        from pcot.cameras import getCameraNames
+
+        def canonical(name, value, valid):
+            # case-insensitive match against a list of valid values, returning the canonical form
+            for v in valid:
+                if v.upper() == value.upper():
+                    return v
+            raise ValueError(f"invalid {name} '{value}': must be one of {', '.join(valid)}")
+
+        # validate everything before touching the input
+        if debayer_algo is not None:
+            debayer_algo = canonical("debayer_algo", debayer_algo, DEBAYER_ALGOS)
+        if debayer_pattern is not None:
+            debayer_pattern = canonical("debayer_pattern", debayer_pattern, VALID_BAYER_PATTERNS)
+        if camera is not None:
+            camera = canonical("camera", camera, ["NONE"] + getCameraNames())
+        if neg_method is not None:
+            neg_method = canonical("neg_method", neg_method, NEGATIVE_PROCESSING_METHODS)
+
+        def fn(method):
+            method.setFileName(fname)
+            if debayer_algo is not None:
+                method.debayer_algo = debayer_algo
+            if debayer_pattern is not None:
+                method.debayer_pattern = debayer_pattern
+            if camera is not None:
+                method.camera = camera
+            if neg_method is not None:
+                method.neg_method = neg_method
+
+        return self.setInputData(inputidx, inputs.Input.RGB, fn)
 
     def setInputMulti(self, inputidx, directory, fnames, filterpat=None, camera=None, bitdepth=None,
                       leftjustified=False, rawloader=None):

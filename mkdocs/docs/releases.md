@@ -87,6 +87,9 @@ argument to `Document.setInputENVI()` in Python scripts. This is off by default,
 many files have already had them applied. They are stored as `gain` and `offset` ancillary data either
 way, and the new `ancillary()` function gets any numeric ancillary data from an image, such as
 `ancillary("gain", a)`.
+* For Python scripts: `Document.setInputRGB()` now takes `debayer_algo`, `debayer_pattern`, `camera`
+and `neg_method` arguments, so an RGB input can be debayered without setting the input method's
+fields directly. Invalid values raise a `ValueError` (Issue #105).
 * In `pcotbatch` parameter files, an RGB input's Bayer pattern (`rgb.debayer_pattern`) and a multifile
 input's camera (`multifile.camera`) are now left unchanged if not given. Previously, setting an RGB
 input's filename also reset its Bayer pattern to the default in the configuration, overriding the

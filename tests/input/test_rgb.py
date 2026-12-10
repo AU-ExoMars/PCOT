@@ -35,3 +35,55 @@ def test_rgb_load(globaldatadir):
         assert isinstance(s.band, str)      # not a filter, just a named band
         assert s.inputIdx == 0
         print(s.external)
+
+
+def test_rgb_script_parameters(globaldatadir):
+    """Test that setInputRGB passes its optional debayer/camera/negative parameters through to the
+    input method (case-insensitively, stored in canonical form) and that they affect the loaded image."""
+    pcot.setup()
+    fname = str(globaldatadir / "basn2c16.png")
+
+    # load without debayering first, for comparison
+    doc = Document()
+    assert doc.setInputRGB(0, fname) is None
+    node = doc.graph.create("input 0")
+    doc.run()
+    plain = node.getOutput(0, Datum.IMG)
+
+    doc = Document()
+    assert doc.setInputRGB(0, fname, debayer_algo="mhc", debayer_pattern="grbg",
+                           camera="none", neg_method="clip") is None
+    method = doc.inputMgr.inputs[0].getActive()
+    assert isinstance(method, RGBInputMethod)
+    assert method.debayer_algo == "MHC"
+    assert method.debayer_pattern == "GRBG"
+    assert method.camera == "NONE"
+    assert method.neg_method == "Clip"
+
+    node = doc.graph.create("input 0")
+    doc.run()
+    img = node.getOutput(0, Datum.IMG)
+    assert img.channels == 3
+    assert img.w == plain.w and img.h == plain.h
+    # debayering from the first band only should give a different image
+    assert not np.array_equal(img.img, plain.img)
+
+
+def test_rgb_script_parameters_invalid(globaldatadir):
+    """Test that setInputRGB rejects invalid optional parameters with ValueError and leaves the
+    input unchanged."""
+    pcot.setup()
+    doc = Document()
+    fname = str(globaldatadir / "basn2c16.png")
+    assert doc.setInputRGB(0, fname, debayer_algo="MHC") is None
+    method = doc.inputMgr.inputs[0].getActive()
+
+    for kwargs in ({'debayer_algo': 'NOTANALGO'},
+                   {'debayer_pattern': 'RGBG'},
+                   {'camera': 'NOTACAMERA234234'},
+                   {'neg_method': 'Explode'}):
+        with pytest.raises(ValueError):
+            doc.setInputRGB(0, "otherfile.png", **kwargs)
+        # nothing should have changed
+        assert method.fname == fname
+        assert method.debayer_algo == "MHC"

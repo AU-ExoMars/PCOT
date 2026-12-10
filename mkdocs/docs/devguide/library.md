@@ -70,7 +70,7 @@ Consider the graph
 
 ![!A simple graph](graph1.png)
 
-This could be built and run for a particular file with the following code:
+This could be built and run for a particular file with the following code (processing ENVI images):
 
 ```python
 #!/usr/bin/env python
@@ -119,6 +119,18 @@ output = specnode.getOutput(0, Datum.SPECTRA)
 # print the spectra as a CSV table.
 print(output)
 ```
+
+Other input types have similar methods on the document. For example, to load an RGB image
+(PNG, JPEG etc.) and debayer it:
+
+```python
+result = doc.setInputRGB(0, "image.png", debayer_algo="MHC", debayer_pattern="GRBG")
+assert result is None, result
+```
+
+`setInputRGB` also takes `camera` and `neg_method` arguments; any left out keep the input's
+current settings. Invalid values raise a `ValueError`. See the docstring of
+`Document.setInputRGB` for the valid values.
 
 ## Using PCOT functions and data types without a graph
 
