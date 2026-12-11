@@ -12,7 +12,7 @@ bit of info. You can look them up on the Megalithic Portal for more.
 
 ## Production releases
 
-## 1.1.0 DATE TBD MEXICO CROSS
+## 1.1.0 2026-12-11 MEXICO CROSS
 
 **Upgrading from 1.0.0 LITTLE DENNIS in a repository install (i.e. cloned from github, not installed via Pypi):** this release uses newer versions of several
 packages, including PySide6 and NumPy, so `git pull` is not enough - you also need
@@ -81,8 +81,12 @@ grip in the middle, to make it clearer that they can be dragged.
 PARC file for images, numbers, ROIs and spectra, or as a CSV file for tables and spectra (the same CSV
 that `pcotbatch` writes). Non-image data is saved to a new default location, `saveddata` in the configuration. ROIs
 saved in PARC files can now be loaded again - previously this failed.
-* Fixed two bugs with PARC files: saving an image as PARC from the image canvas always failed, and
-undo or redo in a document with a PARC input failed with an error.
+* Fixed three bugs with PARC files: saving an image as PARC from the image canvas always failed,
+undo or redo in a document with a PARC input failed with an error, and reading some PARC files
+holding several images, such as camera data files with flats, caused a fatal error.
+* The PARC input shows the selected item's description and a status area, and only items which can
+be loaded can be selected. It now loads its data even if nothing in the graph reads the input.
+* The main window's title now shows the document's filename, or "New" if it hasn't been saved.
 * For Python scripts: changing the `params` of an ROI, *colourmap*, *manual register* or *stitch*
 node and then running the document has no effect unless `doc.graph.nodeDataFromParams()` is called
 first, because these nodes keep their real data elsewhere. The help for each of these nodes now has
@@ -103,6 +107,8 @@ way, and the new `ancillary()` function gets any numeric ancillary data from an 
 * For Python scripts: `Document.setInputRGB()` now takes `debayer_algo`, `debayer_pattern`, `camera`
 and `neg_method` arguments, so an RGB input can be debayered without setting the input method's
 fields directly. Invalid values raise a `ValueError` (Issue #105).
+* For Python scripts: `Document.getNodeByName()` now raises a `NameError` if more than one node has
+the given name. Previously it silently returned the first one, which might not be the node you meant.
 * In `pcotbatch` parameter files, an RGB input's Bayer pattern (`rgb.debayer_pattern`) and a multifile
 input's camera (`multifile.camera`) are now left unchanged if not given. Previously, setting an RGB
 input's filename also reset its Bayer pattern to the default in the configuration, overriding the
