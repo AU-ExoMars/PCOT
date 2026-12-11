@@ -104,7 +104,15 @@
 </li>
                                     
 <li>
+    <a href="../../userguide/specparams/" class="dropdown-item">Spectral parameter files</a>
+</li>
+                                    
+<li>
     <a href="../../userguide/batch/" class="dropdown-item">Batch mode</a>
+</li>
+                                    
+<li>
+    <a href="../../userguide/jupyter/" class="dropdown-item">Using PCOT in Jupyter notebooks</a>
 </li>
                                     
 <li>
@@ -138,6 +146,10 @@
                                     
 <li>
     <a href="../plugins/" class="dropdown-item">Writing PCOT plugins</a>
+</li>
+                                    
+<li>
+    <a href="../config/" class="dropdown-item">The configuration system</a>
 </li>
                                     
 <li>
@@ -211,6 +223,10 @@
 since ImgType is defined after Type)</li>
 <li>whether it is an "internal type" used in the expression evaluator and not for connections
 (e.g. IdentType, FuncType and NoneType)</li>
+<li>for non-internal types, how its connectors are drawn in the graph: <code>connColour</code> is any colour string
+that Qt's QColor accepts (e.g. <code>"#008000"</code> or <code>"darkgreen"</code>), and the optional <code>connPattern</code> is the name
+of a Qt brush style (e.g. <code>"DiagCrossPattern"</code>). Types without a colour are drawn in magenta. For brushes
+these can't describe, such as gradients, call <code>connbrushes.register()</code> with a QBrush, which overrides them.</li>
 <li>optional serialisation and deserialisation methods taking and returning Datum, which convert to and from JSON-serialisable
 values - i.e. primitive types, tuples, lists and dicts; no objects.</li>
 </ul>
@@ -219,7 +235,7 @@ objects. To register a type:</p>
 <ul>
 <li>create a type object</li>
 <li>append to the Datum types list</li>
-<li>if required, register a connector brush with connbrushes.register.</li>
+<li>if it is not an internal type, give it a connector colour (see below).</li>
 <li>Deal with binary and unary operators in <em>expr</em> expressions if required (see below).</li>
 </ul>
 <h2 id="an-example">An example</h2>
@@ -245,9 +261,8 @@ class TestObject:
 class _TestObjectType(Type):
     def __init__(self):
         # just call the superconstructor telling it the name of the type
-        # and in this case, that the stringification (the result of __str__ on the
-        # value) is short enough to fit into an expr node's graph box.
-        super().__init__('testtuple', outputStringShort=True)
+        # and the colour of its connectors in the graph
+        super().__init__('testtuple', connColour='darkmagenta')
 
     # now we have to write code which converts Datums of this type into
     # stuff which can be converted to JSON and back again. Converting
@@ -275,15 +290,12 @@ class _TestObjectType(Type):
         return Datum(self, serialisedObject, sources) 
 </code></pre>
 <p>We register the type singleton, but keep a reference to the object so we can use
-it in our own code when we create Datum objects. We also provide a connector
-brush, so that connections of this type are rendered differently in the graph:</p>
+it in our own code when we create Datum objects. The connector colour we gave in the
+constructor means connections of this type are rendered differently in the graph:</p>
 <pre><code># create the singleton and register it, but keep hold of the variable so
 # we can use it to create new Datum objects.
 TestObjectType = _TestObjectType()
 Datum.registerType(TestObjectType)
-
-# add a brush for the connections in the graph
-pcot.connbrushes.register(TestObjectType, QColor(&quot;darkMagenta&quot;))
 </code></pre>
 <p>See <strong>example1.py</strong> for how this new type is used.</p>
 <h2 id="operators">Operators</h2>
@@ -313,7 +325,7 @@ be processed with addition.</p>
 <li>Create a subclass of datum.Type</li>
 <li>add serialisation methods if required</li>
 <li>call Datum.registerType() with the type</li>
-<li>If required, add a new connector brush with connbrushes.register()</li>
+<li>Give it a connector colour (connColour) in its constructor if it is not an internal type</li>
 <li>To use the type, use the Type object with the Datum constructor and
 Datum.get() method.</li>
 </ul>

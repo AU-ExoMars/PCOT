@@ -1,0 +1,508 @@
+<!DOCTYPE html><html lang="en">
+    <head>
+    
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        
+        <link rel="shortcut icon" href="../../img/favicon.ico">
+    <meta name="robots" content="noindex,nofollow">
+
+        <title>Using PCOT in Jupyter notebooks - PCOT Documentation</title>
+    
+        <link href="../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../css/brands.min.css" rel="stylesheet">
+        <link href="../../css/solid.min.css" rel="stylesheet">
+        <link href="../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+    <link rel="stylesheet" href="../../css/lightbox.min.css">
+    <link rel="stylesheet" href="../../css/site.css">
+
+    
+
+        <script src="../../js/lightbox-plus-jquery.min.js" defer></script>
+        <script src="../../js/bootstrap.min.js" defer></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script>
+    <script src="../../js/lightbox-plus-jquery.min.js"></script>
+ 
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container ">
+                <a class="navbar-brand" href="../..">PCOT Documentation</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-toggle="collapse" data-target="#navbar-collapse">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Getting Started</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../gettingstarted/" class="dropdown-item">Overview</a>
+</li>
+                                    
+<li>
+    <a href="../../gettingstarted/installrun/" class="dropdown-item">Installing and running</a>
+</li>
+                                    
+<li>
+    <a href="../../gettingstarted/concepts/" class="dropdown-item">PCOT concepts</a>
+</li>
+                                    
+<li>
+    <a href="../../gettingstarted/tutorial/" class="dropdown-item">Tutorial</a>
+</li>
+                                    
+<li>
+    <a href="../../gettingstarted/inputs/" class="dropdown-item">Loading other image formats</a>
+</li>
+                                    
+<li>
+    <a href="../../gettingstarted/help/" class="dropdown-item">Getting help</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">User Guide</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../" class="dropdown-item">Overview</a>
+</li>
+                                    
+<li>
+    <a href="../principles/" class="dropdown-item">Operating principles</a>
+</li>
+                                    
+<li>
+    <a href="../canvas/" class="dropdown-item">The Canvas</a>
+</li>
+                                    
+<li>
+    <a href="../globalcontrols/" class="dropdown-item">Global Controls</a>
+</li>
+                                    
+<li>
+    <a href="../multifile/" class="dropdown-item">Reading images from multiple files</a>
+</li>
+                                    
+<li>
+    <a href="../expr/" class="dropdown-item">The "expr" node for mathematical expressions</a>
+</li>
+                                    
+<li>
+    <a href="../specparams/" class="dropdown-item">Spectral parameter files</a>
+</li>
+                                    
+<li>
+    <a href="../batch/" class="dropdown-item">Batch mode</a>
+</li>
+                                    
+<li>
+    <a href="./" class="dropdown-item active" aria-current="page">Using PCOT in Jupyter notebooks</a>
+</li>
+                                    
+<li>
+    <a href="../../autodocs/" class="dropdown-item">Autodocs</a>
+</li>
+                                    
+<li>
+    <a href="../favesandmacros/" class="dropdown-item">Favorites and macros</a>
+</li>
+                                    
+<li>
+    <a href="../settings/" class="dropdown-item">Settings dialog</a>
+</li>
+                                    
+<li>
+    <a href="../devbranch/" class="dropdown-item">Using the development branch</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Developer's Guide</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../devguide/" class="dropdown-item">Overview</a>
+</li>
+                                    
+<li>
+    <a href="../../devguide/library/" class="dropdown-item">Using PCOT as a library</a>
+</li>
+                                    
+<li>
+    <a href="../../devguide/plugins/" class="dropdown-item">Writing PCOT plugins</a>
+</li>
+                                    
+<li>
+    <a href="../../devguide/config/" class="dropdown-item">The configuration system</a>
+</li>
+                                    
+<li>
+    <a href="../../devguide/nodeser/" class="dropdown-item">Node serialisation</a>
+</li>
+                                    
+<li>
+    <a href="../../devguide/guppy/" class="dropdown-item">GUPPY, the Guide to Uncertainty in PCOT Python</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../roadmap/" class="nav-link">Roadmap</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../gettingstarted/issues/" class="nav-link">Known issues</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../batch/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../../autodocs/" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container ">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#using-pcot-in-jupyter-notebooks" class="nav-link">Using PCOT in Jupyter notebooks</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#installing" class="nav-link">Installing</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#starting-pcot" class="nav-link">Starting PCOT</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#getting-data" class="nav-link">Getting data</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#looking-at-images" class="nav-link">Looking at images</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#plotting-spectra" class="nav-link">Plotting spectra</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#histograms" class="nav-link">Histograms</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#reflectance-calibration" class="nav-link">Reflectance calibration</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#tables" class="nav-link">Tables</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#messages" class="nav-link">Messages</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#running-on-a-server" class="nav-link">Running on a server</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="using-pcot-in-jupyter-notebooks">Using PCOT in Jupyter notebooks</h1>
+<p>PCOT can be used from <a href="https://jupyter.org/">Jupyter</a> notebooks (JupyterLab or the classic
+notebook) to load and process data, look at images and spectra, and pass results on to other
+Python tools such as pandas. You can run PCOT documents made in the application, or use PCOT's
+functions directly.</p>
+<p>This page covers what's specific to notebooks. For more on using PCOT from Python - building
+documents in code, using PCOT's functions without a document - see
+<a href="../../devguide/library/">Using PCOT as a library</a>.</p>
+<h2 id="installing">Installing</h2>
+<p>PCOT and Jupyter need to be installed in the same Python environment. The simplest way is to
+install both with pip, into a new environment using Python 3.11 or 3.12:</p>
+<pre><code class="language-shell">conda create -n pcotnb python=3.12
+conda activate pcotnb
+pip install pcot jupyterlab
+jupyter lab
+</code></pre>
+<p>PCOT doesn't come with camera or reflectance data - see
+<a href="../../gettingstarted/installrun/#installing-with-pip">Installing with pip</a> for how to get them.</p>
+<p>If you have installed PCOT from the repository with Poetry (for example, to work on the latest
+development version), you can add Jupyter to that environment with <code>pip install jupyterlab</code>.
+Poetry doesn't know about packages installed this way, so a later <code>poetry install</code> may change
+packages Jupyter depends on; keeping a separate environment for notebooks avoids this.</p>
+<h2 id="starting-pcot">Starting PCOT</h2>
+<p>PCOT must be set up once in each notebook, before anything else is done with it:</p>
+<pre><code class="language-python">import pcot
+pcot.setup()
+</code></pre>
+<p>This loads plugins, camera and reflectance data, and PCOT's settings (the same settings the
+PCOT application uses).</p>
+<h2 id="getting-data">Getting data</h2>
+<h3 id="from-a-pcot-document">From a PCOT document</h3>
+<p>A document made in the PCOT application can be loaded and run. Nodes can then be found by
+name, and their outputs read:</p>
+<pre><code class="language-python">from pcot.document import Document
+from pcot.datum import Datum
+
+doc = Document(&quot;example.pcot&quot;)
+doc.run()
+
+# this gets the Datum object from the node's first output - this contains an ImageCube.
+# Datum objects can contain many different types of PCOT data.
+img_datum = doc.getNodeByName(&quot;multidot&quot;).getOutputDatum(0) 
+
+# This is similar, but gets the underlying ImageCube object
+img = doc.getNodeByName(&quot;multidot&quot;).getOutput(0,Datum.IMG)
+
+# This works for any kind of output, not just images - for example,
+# this gets the Datum object for a spectrum's output 
+spect_d = doc.getNodeByName(&quot;spectrum&quot;).getOutputDatum(0)
+# while this gets the SpectrumSet object that is stored in that Datum
+spectra = doc.getNodeByName(&quot;spectrum&quot;).getOutput(0,Datum.SPECTRA)
+# or you could do this
+spectra = spect_d.get(Datum.SPECTRA)
+
+</code></pre>
+<p><code>getNodeByName</code> raises an error if there is no node with that name, or more than one. A <em>sink</em>
+node has no outputs: what it receives is in its <code>data</code> field instead, e.g.
+<code>doc.getNodeByName("sink").data</code>.</p>
+<h3 id="loading-files-directly">Loading files directly</h3>
+<p>Image files can also be loaded without a document, using the functions in
+<code>pcot.dataformats.load</code> - for example <code>load.envi(...)</code> for ENVI files, <code>load.multifile(...)</code> for
+sets of single-band images, and <code>load.pds4(...)</code> for PDS4 products. Each returns a <code>Datum</code>
+holding the image. See <a href="../../devguide/library/#using-pcot-functions-and-data-types-without-a-graph">Using PCOT as a library</a>
+for an example.</p>
+<h2 id="looking-at-images">Looking at images</h2>
+<p>Images display themselves: if an image (or a <code>Datum</code> holding one) is the value of a cell, the
+notebook shows it as an annotated export would look - using the image's RGB channel mapping, with
+its regions of interest and annotations. Small images are scaled up so their annotations can be
+read. For example,</p>
+<pre><code class="language-python">doc.getNodeByName(&quot;multidot&quot;).getOutputDatum(0)
+</code></pre>
+<p>or</p>
+<pre><code class="language-python">doc.getNodeByName(&quot;multidot&quot;).getOutput(0,Datum.IMG)
+</code></pre>
+<p>would both display an image (assuming the multidot node is set up correctly): the
+first expression is a Datum containing an image and the second is the image itself.</p>
+<p>The pixel data is available as numpy arrays: <code>img.img</code> holds the values (height × width ×
+bands), <code>img.uncertainty</code> their uncertainties, and <code>img.dq</code> the data quality bits. <code>img.rgb()</code>
+gives just the three bands of the RGB mapping, which can be shown with matplotlib's <code>imshow</code> -
+but note that the values are not normalised as PCOT's canvas normalises them, so values above 1
+need clipping or scaling first.</p>
+<h2 id="plotting-spectra">Plotting spectra</h2>
+<p>Sets of spectra display themselves too, as a spectrum plot with the <em>spectrum</em> node's default
+settings:</p>
+<pre><code class="language-python">doc.getNodeByName(&quot;spectrum&quot;).getOutputDatum(0)
+</code></pre>
+<p>would display the spectrum.</p>
+<p>For other settings, or to draw into your own figure, use <code>pcot.plotting.spectrum</code>. It takes any
+of the spectrum node's plot settings as keyword arguments:</p>
+<pre><code class="language-python">import pcot.plotting
+
+pcot.plotting.spectrum(spectra, errorbarmode=&quot;stderror&quot;, stackSep=5, wavelength_units=&quot;microns&quot;)
+</code></pre>
+<p><code>pcot.plotting.spectrumSettings()</code> lists the settings and their defaults. To draw a spectrum
+node's plot exactly as the node shows it, with the node's own settings and order, use
+<code>pcot.plotting.spectrumFromNode(node)</code>.</p>
+<p>These functions draw onto a new matplotlib figure, or onto axes you pass as the second argument,
+and return the axes - so they can be combined with other plots:</p>
+<pre><code class="language-python">import matplotlib.pyplot as plt
+
+fig, (left, right) = plt.subplots(1, 2, figsize=(10, 3))
+pcot.plotting.spectrum(spectra, left, annotate=&quot;line&quot;)
+pcot.plotting.spectrum(otherSpectra, right)
+</code></pre>
+<p>The notebook also prints the returned axes; end the line with <code>;</code> to hide that. For interactive
+plots that can be zoomed and panned, install the <code>ipympl</code> package and run <code>%matplotlib widget</code>
+in the notebook.</p>
+<p>Spectral data can also be turned into CSV data for import into (say) Pandas. See
+Tables, below.</p>
+<h2 id="histograms">Histograms</h2>
+<p>Similarly to the <em>spectrum</em> node, the <em>histogram</em> node produces Histogram data as its output
+so you can display a histogram thus:</p>
+<pre><code class="language-python">doc.getNodeByName(&quot;histogram&quot;).getOutputDatum(0)
+</code></pre>
+<p>For more control, you can use more direct methods. The
+<code>pcot.plotting.histogram</code> method plots a histogram of each band of an image, as the <em>histogram</em> node
+does. As in the node, only pixels in the image's regions of interest are counted (if it has any),
+BAD pixels in each band aren't counted, and all the bands share the same bins:</p>
+<pre><code class="language-python">pcot.plotting.histogram(img, bincount=32)
+</code></pre>
+<p>Like the spectrum functions, it draws onto a new figure or onto axes passed as the second argument,
+and returns the axes.</p>
+<p>For the numbers themselves, make a <code>Histogram</code> by using a <em>histogram</em> node or by calling
+<code>Histogram.fromImage</code>:</p>
+<pre><code class="language-python">from pcot.utils.histogram import Histogram
+
+h = Histogram.fromImage(img, 32)
+h                   # shows the plot
+h.counts            # array of shape (bands, 32)
+h.edges             # the 33 bin edges
+h.labels            # a label for each band - its wavelength, where it has one
+</code></pre>
+<p>Histogram objects can be turned into tables if you need CSV data - see below.</p>
+<h2 id="reflectance-calibration">Reflectance calibration</h2>
+<p>A <em>reflectance</em> node's <em>calib</em> output is calibration data: for each filter, the points measured
+from the calibration target's patches and the line fitted to them. It displays as the node's plot
+of all the filters:</p>
+<pre><code class="language-python"># Note - the reflectance object comes from the third output, index 2 (we start at zero,
+# of course)
+doc.getNodeByName(&quot;reflectance&quot;).getOutputDatum(2)
+</code></pre>
+<p><code>pcot.plotting.reflectance</code> draws the same plot with more control. It takes the calibration data
+(or the Datum holding it), and optionally axes to draw on, the filters to plot, and whether to
+label the points with their patches - which is only done when plotting a single filter, whose
+plot is also titled with its fit:</p>
+<pre><code class="language-python">calib = doc.getNodeByName(&quot;reflectance&quot;).getOutput(2, Datum.CALIBRATION)
+
+pcot.plotting.reflectance(calib)                    # all filters
+pcot.plotting.reflectance(calib, filters=&quot;G04&quot;)     # one filter, with its fit and patches
+pcot.plotting.reflectance(calib, filters=[&quot;G01&quot;, &quot;G06&quot;], show_patches=False)
+</code></pre>
+<p><code>pcot.plotting.reflectancePerFilter(calib)</code> draws a small plot for each filter, as the node does
+with "separate plots" set, and returns the figure. To draw the node's plot exactly as the node
+shows it, use <code>pcot.plotting.reflectanceFromNode(node)</code>.</p>
+<p>The fits themselves are in <code>calib.fits</code>, a dictionary of filter name to fit, each having a
+gradient <code>m</code> and intercept <code>c</code> (and their standard deviations <code>sdm</code> and <code>sdc</code>). Calibration data
+can also be turned into a table - see below.</p>
+<h2 id="tables">Tables</h2>
+<p>Data which PCOT can show as a table - such as spectra, histograms, calibration data and tables - can be turned into a pandas
+DataFrame (install pandas with <code>pip install pandas</code> if you don't have it):</p>
+<pre><code class="language-python">import io
+import pandas as pd
+
+pd.read_csv(io.StringIO(spectra.tabularProvider().csvString()))
+</code></pre>
+<p>This code takes a Datum or SpectrumSet object, creates a "tabular provider" for it,
+and then converts the result into CSV. The settings for the tabular provider are
+part of PCOT's settings system.</p>
+<h2 id="messages">Messages</h2>
+<p>PCOT only shows its warnings and errors in notebooks. To see its informational messages as
+well, see <a href="../../devguide/library/#logging">Logging</a>.</p>
+<h2 id="running-on-a-server">Running on a server</h2>
+<p>PCOT uses Qt, which normally needs a display, even though notebooks don't show any PCOT windows.
+If PCOT fails to start on a machine with no display (such as a remote Jupyter server), try setting
+the environment variable <code>QT_QPA_PLATFORM=offscreen</code> before starting Jupyter.</p></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../js/base.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+        <script src="../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

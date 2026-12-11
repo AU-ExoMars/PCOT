@@ -104,7 +104,15 @@
 </li>
                                     
 <li>
+    <a href="../../userguide/specparams/" class="dropdown-item">Spectral parameter files</a>
+</li>
+                                    
+<li>
     <a href="../../userguide/batch/" class="dropdown-item">Batch mode</a>
+</li>
+                                    
+<li>
+    <a href="../../userguide/jupyter/" class="dropdown-item">Using PCOT in Jupyter notebooks</a>
 </li>
                                     
 <li>
@@ -138,6 +146,10 @@
                                     
 <li>
     <a href="../plugins/" class="dropdown-item">Writing PCOT plugins</a>
+</li>
+                                    
+<li>
+    <a href="../config/" class="dropdown-item">The configuration system</a>
 </li>
                                     
 <li>
@@ -205,6 +217,18 @@
               <ul class="nav flex-column">
               </ul>
             </li>
+            <li class="nav-item" data-bs-level="2"><a href="#changing-configuration-settings" class="nav-link">Changing configuration settings</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#using-pcot-in-jupyter-notebooks" class="nav-link">Using PCOT in Jupyter notebooks</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#logging" class="nav-link">Logging</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
               </ul>
             </li>
         </ul>
@@ -252,7 +276,9 @@ doc = Document(&quot;1.pcot&quot;)
 
 for file in (&quot;1&quot;,):
 
-    # load the given ENVI file into input 0
+    # load the given ENVI file into input 0. To apply the header's data gain
+    # and offset values, add apply_gains_and_offsets=True (they are not
+    # applied by default, and the setting is kept if you don't give it).
     rv = doc.setInputENVI(0, file+&quot;.hdr&quot;)
     if rv is not None:
         raise Exception(f&quot;{rv}&quot;)
@@ -264,7 +290,7 @@ for file in (&quot;1&quot;,):
     outNode = doc.getNodeByName(&quot;sink&quot;)
 
     # get its output
-    img = outNode.out.get(Datum.IMG)
+    img = outNode.data.get(Datum.IMG)
 
     # write to new ENVI, e.g. 1b.hdr
     write(file+&quot;b&quot;,img)
@@ -273,8 +299,8 @@ for file in (&quot;1&quot;,):
 <p>It's also possible to build a PCOT document, creating nodes within its graph.
 Consider the graph</p>
 <p><figure class="text-center"><a data-lightbox="graph1.png" href="../graph1.png"><img alt="A simple graph" src="../graph1.png" /></a><figcaption class="figure-caption text-center">Figure: A simple graph. Click on image to expand.</figcaption></figure></p>
-<p>This could be built and run for a particular file with the following code:</p>
-<pre><code>#!/usr/bin/env python
+<p>This could be built and run for a particular file with the following code (processing ENVI images):</p>
+<pre><code class="language-python">#!/usr/bin/env python
 
 import pcot
 import pcot.document
@@ -284,8 +310,9 @@ pcot.setup()
 
 doc = pcot.document.Document()
 
-result = doc.setInputENVI(0, &quot;/home/white/PCOT/fff.hdr&quot;) is not None
-assert result is not None
+# setInputENVI returns None on success, or an error message
+result = doc.setInputENVI(0, &quot;/home/white/PCOT/fff.hdr&quot;)
+assert result is None, result
 
 # create a document with just an input node in it, to bring that input into the document's graph
 innode = doc.graph.create(&quot;input 0&quot;)
@@ -313,17 +340,25 @@ doc.run()
 
 # get the output of the spectrum node, which will be a Datum,
 # and dereference the Datum, ensuring that the data is of the right type.
-# The result will be a Table object.
-output = specnode.getOutput(0, Datum.TABLE)
+# The result will be a SpectrumSet object.
+output = specnode.getOutput(0, Datum.SPECTRA)
 
-# print the table as CSV.
+# print the spectra as a CSV table.
 print(output)
 </code></pre>
+<p>Other input types have similar methods on the document. For example, to load an RGB image
+(PNG, JPEG etc.) and debayer it:</p>
+<pre><code class="language-python">result = doc.setInputRGB(0, &quot;image.png&quot;, debayer_algo=&quot;MHC&quot;, debayer_pattern=&quot;GRBG&quot;)
+assert result is None, result
+</code></pre>
+<p><code>setInputRGB</code> also takes <code>camera</code> and <code>neg_method</code> arguments; any left out keep the input's
+current settings. Invalid values raise a <code>ValueError</code>. See the docstring of
+<code>Document.setInputRGB</code> for the valid values.</p>
 <h2 id="using-pcot-functions-and-data-types-without-a-graph">Using PCOT functions and data types without a graph</h2>
 <p>Often it is much simpler to just use the underlying PCOT data types without a graph.
 The operation described in the previous section is an example of this. We could
 use the <code>dataformats.load</code> package to load the data directly and manipulate it:</p>
-<pre><code>#!/usr/bin/env python
+<pre><code class="language-python">#!/usr/bin/env python
 
 import pcot
 from pcot.datum import Datum
@@ -347,11 +382,65 @@ img.rois.append(ROICircle(32,32,3))
 # construct a spectrum set from this image - this can create spectra
 # for multiple sources and combine them. Here we are just using a single
 # source - the image we are working with - and we're calling it &quot;in.&quot;
-ss = SpectrumSet({&quot;in&quot;: img})
+ss = SpectrumSet.fromImages({&quot;in&quot;: img})
 
-# Generate a table from the results and print it (as a CSV table).
-print(ss.table())
-</code></pre></div>
+# Print the results as a CSV table.
+print(ss)
+
+# The set acts as a dictionary of spectrum names to Spectrum objects. Each
+# Spectrum has a value for each filter, which you can get by wavelength or
+# filter name.
+for name, spectrum in ss.items():
+    for f in spectrum.filters():
+        print(name, f.name, f.cwl, spectrum.get(f.cwl).v)
+</code></pre>
+<h2 id="changing-configuration-settings">Changing configuration settings</h2>
+<p>PCOT's <a href="../../userguide/settings/">settings</a> are loaded from the user's configuration file
+when PCOT is imported. A script can change them for itself by setting them directly. The main
+settings are in <code>pcot.config.data</code>, and the layout of spectra tables (and the CSV made from them)
+is in <code>SpectrumSet.Provider.config</code>:</p>
+<pre><code class="language-python">import pcot
+from pcot.utils.spectrumdata import SpectrumSet
+
+pcot.setup()
+
+# numbers in tables and other output to three significant figures
+pcot.config.data.sigfigs = 3
+# where non-image data is saved by default
+pcot.config.data.locations.saveddata = &quot;/tmp/output&quot;
+
+# spectra tables with one row per wavelength, showing mean±sd, without sample counts
+SpectrumSet.Provider.config.orientation = &quot;wv_rows&quot;
+SpectrumSet.Provider.config.format = &quot;combined&quot;
+SpectrumSet.Provider.config.sample_count = False
+</code></pre>
+<p>The settings and their allowed values are the same as in the settings dialog and the <em>Table settings...</em>
+dialog; <code>pcot getconfig</code> lists the main settings and their current values.</p>
+<p>These changes only affect the script that makes them. They are not saved unless the script calls
+<code>pcot.config.save()</code> - and if it does, they will replace the user's own settings, including those
+they use in the PCOT application. For the same reason, don't change the table settings with a table
+provider's <code>setParams()</code> method, which saves them.</p>
+<p>Most settings are read when they are used, so changes take effect straight away. There are exceptions:</p>
+<ul>
+<li><code>locations.pluginpath</code> is used by <code>pcot.setup()</code> to load plugins, so it must be changed <em>before</em>
+<code>pcot.setup()</code> is called.</li>
+<li><code>qt_platform</code> and <code>loadfile</code> are only used by the PCOT application.</li>
+</ul>
+<p>Plugins may add their own settings. See <a href="../config/">The configuration system</a> for how the
+configuration is organised, and for adding settings of your own.</p>
+<h2 id="using-pcot-in-jupyter-notebooks">Using PCOT in Jupyter notebooks</h2>
+<p>PCOT can be used from Jupyter notebooks, where images and spectra display themselves and spectra
+can be plotted with the spectrum node's settings. See
+<a href="../../userguide/jupyter/">Using PCOT in Jupyter notebooks</a>.</p>
+<h2 id="logging">Logging</h2>
+<p>When PCOT is used as a library, it leaves logging set up however your program has it, and only
+its warnings and errors are shown by default. To see PCOT's informational messages too:</p>
+<pre><code class="language-python">import logging
+logging.basicConfig()
+logging.getLogger(&quot;pcot&quot;).setLevel(logging.INFO)
+</code></pre>
+<p>The <code>pcot</code> and <code>pcotbatch</code> commands set up their own logging, controlled by their command line
+options.</p></div>
             </div>
         </div>
 

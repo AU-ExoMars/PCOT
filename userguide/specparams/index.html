@@ -10,7 +10,7 @@
         <link rel="shortcut icon" href="../../img/favicon.ico">
     <meta name="robots" content="noindex,nofollow">
 
-        <title>Updating PCOT - PCOT Documentation</title>
+        <title>Spectral parameter files - PCOT Documentation</title>
     
         <link href="../../css/bootstrap.min.css" rel="stylesheet">
         <link href="../../css/fontawesome.min.css" rel="stylesheet">
@@ -76,7 +76,7 @@
                                 </ul>
                             </li>
                             <li class="nav-item dropdown">
-                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">User Guide</a>
+                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">User Guide</a>
                                 <ul class="dropdown-menu">
                                     
 <li>
@@ -104,7 +104,15 @@
 </li>
                                     
 <li>
+    <a href="./" class="dropdown-item active" aria-current="page">Spectral parameter files</a>
+</li>
+                                    
+<li>
     <a href="../batch/" class="dropdown-item">Batch mode</a>
+</li>
+                                    
+<li>
+    <a href="../jupyter/" class="dropdown-item">Using PCOT in Jupyter notebooks</a>
 </li>
                                     
 <li>
@@ -141,6 +149,10 @@
 </li>
                                     
 <li>
+    <a href="../../devguide/config/" class="dropdown-item">The configuration system</a>
+</li>
+                                    
+<li>
     <a href="../../devguide/nodeser/" class="dropdown-item">Node serialisation</a>
 </li>
                                     
@@ -163,6 +175,16 @@
                                 <i class="fa fa-search"></i> Search
                             </a>
                         </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../expr/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../batch/" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
                     </ul>
                 </div>
             </div>
@@ -181,9 +203,29 @@
     <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
         <ul class="nav flex-column">
             
-            <li class="nav-item" data-bs-level="1"><a href="#updating-pcot" class="nav-link">Updating PCOT</a>
+            <li class="nav-item" data-bs-level="1"><a href="#spectral-parameter-files" class="nav-link">Spectral parameter files</a>
               <ul class="nav flex-column">
-            <li class="nav-item" data-bs-level="2"><a href="#important-updating-to-100-little-dennis" class="nav-link">Important: updating to 1.0.0 LITTLE DENNIS</a>
+            <li class="nav-item" data-bs-level="2"><a href="#an-example" class="nav-link">An example</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#the-format" class="nav-link">The format</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#telling-pcot-about-the-file" class="nav-link">Telling PCOT about the file</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#rules-and-errors" class="nav-link">Rules and errors</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#sharing-documents" class="nav-link">Sharing documents</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#the-built-in-file" class="nav-link">The built-in file</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -194,32 +236,154 @@
 </div></div>
                     <div class="col-md-9" role="main">
 
-<h1 id="updating-pcot">Updating PCOT</h1>
-<p>Updating an existing PCOT install should be fairly simple.</p>
+<h1 id="spectral-parameter-files">Spectral parameter files</h1>
+<p>The <em>spectral parameter</em> node applies a named, pre-defined expression - such as a band ratio or a band depth -
+to an image. The parameters are organised into <strong>groups</strong>, typically one for each camera or published
+set of parameters, and you choose a group and then a parameter in the node's tab.</p>
+<p>PCOT comes with some built-in groups, but you can add your own by writing a <strong>spectral parameter file</strong>
+and telling PCOT where it is. This page describes how to do that.</p>
+<h2 id="an-example">An example</h2>
+<p>A spectral parameter file is a <a href="https://yaml.org/">YAML</a> file containing one or more groups.
+Here is a complete file with one group of three parameters:</p>
+<pre><code class="language-yaml">My camera:
+  date: 12th November 2026
+  desc: |
+    Example spectral parameters for my camera, from
+    Bloggs, J. (2026). Some spectral parameters. Journal of Examples, 1, 1-10.
+  parameters:
+    R671_438 ferric and dust:
+      desc: Ferric minerals and dust
+      expr: a$671/a$438
+    S438_671 oxidation:
+      desc: Related to degree of oxidation
+      expr: (a$671-a$438)/(671-438)
+    &quot;BD532: ferric&quot;:
+      desc: Identifies ferric minerals, particularly hematite
+      expr: 1-(a$532/((0.53*a$500)+(0.47*a$568)))
+</code></pre>
+<h2 id="the-format">The format</h2>
+<p>At the top level, the file is a dictionary of groups. Each key is the name of a group, as it will appear
+in the node, and a file can contain as many groups as you like.</p>
+<h3 id="groups">Groups</h3>
+<p>Each group must have all three of these items:</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>date</code></td>
+<td>The date the group was written. This can be any text; it is there for people reading the file, and PCOT doesn't use it.</td>
+</tr>
+<tr>
+<td><code>desc</code></td>
+<td>A full description of the group, preferably with a reference to where the parameters come from. Starting the text with a vertical bar, as in the example, lets it run over several lines.</td>
+</tr>
+<tr>
+<td><code>parameters</code></td>
+<td>A dictionary of the parameters in the group. Each key is the name of a parameter, as it will appear in the node.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="parameters">Parameters</h3>
+<p>Each parameter must have both of these items:</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>expr</code></td>
+<td>The expression which calculates the parameter.</td>
+</tr>
+<tr>
+<td><code>desc</code></td>
+<td>A longer description of the parameter, and any notes.</td>
+</tr>
+</tbody>
+</table>
+<p>The name of the parameter is all that the node shows when you choose one, so it is a good idea
+to put a short description in the name itself, as the built-in parameters do
+(for example, "R671_438 ferric and dust").</p>
+<h3 id="expressions">Expressions</h3>
+<p>The expression is written in the same language as the <a href="../expr/"><em>expr</em> node</a>, and can use the same
+operators and functions - including functions added by plugins. The input image is always the variable <code>a</code>,
+and there are no other variables.</p>
+<p>The bands of the image are usually selected with the <code>$</code> operator: <code>a$671</code> is the band of <code>a</code> with
+a centre wavelength of 671nm. A filter name or position can be used instead of a wavelength.
+The <a href="../../gettingstarted/tutorial/">tutorial</a> introduces expressions and this operator.</p>
+<p>If the node's input image doesn't have a band the expression needs, the node will show an error.
+This means that a group will generally only work with images from the camera it was written for.</p>
+<h3 id="yaml-pitfalls">YAML pitfalls</h3>
+<p>YAML gives some characters special meanings, which can cause surprises:</p>
 <ul>
-<li>Go into the PCOT root directory - this is the directory which contains
-PCOT on your machine, and is usually called <code>PCOT</code>.
-It should contain directories called <code>src</code> and <code>tests</code>.</li>
-<li>Type <code>git pull</code> - this should get the latest release</li>
-<li>Type <code>poetry install</code> - this should check for any updated packages and download them</li>
+<li>A name containing a colon must be put in quotes, like <code>"BD532: ferric"</code> in the example.</li>
+<li>An expression must be put in quotes if it contains a colon followed by a space, or a <code>#</code> with
+a space before it, or if it starts with a character such as <code>[</code>, <code>{</code>, <code>*</code>, <code>&amp;</code>, <code>!</code> or a quote.
+None of the built-in expressions need this.</li>
+<li>Indentation matters, and must be done with spaces, not tabs. All the groups must be indented by
+the same amount, and so must all the parameters in a group.</li>
 </ul>
-<h2 id="important-updating-to-100-little-dennis">Important: updating to 1.0.0 LITTLE DENNIS</h2>
-<p><strong>Updating to the 1.0.0 LITTLE DENNIS release is not this simple.</strong> This release migrates
-PCOT from PySide2 (Qt5) to PySide6 (Qt6), which also requires a more recent Python version (3.11),
-so you will need to rebuild your Conda environment completely rather than just running
-<code>poetry install</code> in the existing one.</p>
-<p>Follow these instructions while inside the PCOT directory instead of the steps above:</p>
+<p>If in doubt, put quotes around the name or expression.</p>
+<h2 id="telling-pcot-about-the-file">Telling PCOT about the file</h2>
+<p>Open the <a href="../settings/">settings dialog</a> with <em>Settings</em> in the <em>Edit</em> menu, open the <em>Locations</em> section,
+and add the file to the list called <strong>locations of user spectral parameters</strong>. You can add as many
+files as you like.</p>
+<p>The files are read when PCOT starts, so <strong>you will need to restart PCOT</strong> after adding a file to
+the list or editing a file which is already in it.</p>
+<h2 id="rules-and-errors">Rules and errors</h2>
 <ul>
-<li><code>git pull</code> to pull the latest version (if you haven't done so already)</li>
-<li><code>conda deactivate</code> to deactivate any existing environment</li>
-<li><code>conda env remove -n pcot</code> to delete the old environment</li>
-<li><code>conda create -n pcot python=3.11 poetry</code> to create a new environment with Poetry and the right Python version</li>
-<li><code>conda activate pcot</code> to switch to the new environment</li>
-<li><code>poetry install</code> to install PCOT</li>
+<li>The built-in groups are loaded first, followed by your files in the order they are listed.</li>
+<li><strong>Two groups can't have the same name.</strong> A file is rejected if it contains a group with the same name as
+a built-in group, or as a group in a file earlier in the list - so you can't replace a built-in group, but
+you can copy one and give it a different name.</li>
+<li><strong>A file with an error in it is ignored completely</strong>: none of its groups are loaded, even those
+which are correct. An error could be invalid YAML, a missing item, an expression which PCOT can't
+understand, or a group name which is already used.</li>
+<li>A file in the list which doesn't exist is skipped.</li>
 </ul>
-<p>See the <a href="../../releases/#100-2026-09-16-little-dennis">1.0.0 LITTLE DENNIS release notes</a>
-for the full details, including a fix for <code>poetry install</code> errors caused by Python picking up your
-system install instead of the Conda sandbox.</p></div>
+<p>None of these problems will stop PCOT starting. Instead, PCOT tells you about each one when the main
+window opens, and they are also written to the log. Other files in the list are not affected.</p>
+<h2 id="sharing-documents">Sharing documents</h2>
+<p>A PCOT document usually contains everything needed to run it, but a <em>spectral parameter</em> node only stores the
+<strong>names</strong> of its group and parameter, not the expression. If you send a document which uses one of your
+own groups to someone else, they will need your spectral parameter file too, added to their
+settings as described above. Without it, the node will show an error saying that there is no such group.</p>
+<p>Similarly, if you change an expression in a file, documents which use that parameter will use the
+new expression the next time they are run.</p>
+<h2 id="the-built-in-file">The built-in file</h2>
+<p>The built-in groups are in a file of exactly the same format,
+<a href="https://github.com/AU-ExoMars/PCOT/blob/master/src/pcot/assets/data/builtin_spectral_parameters.yaml"><code>builtin_spectral_parameters.yaml</code></a>,
+which is a good source of examples. It contains these groups:</p>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AUPE LWAC</td>
+<td>Allender et al. (2020), <a href="https://doi.org/10.1029/2019EA000692">doi:10.1029/2019EA000692</a></td>
+</tr>
+<tr>
+<td>AUPE RWAC</td>
+<td>Allender et al. (2020), as above</td>
+</tr>
+<tr>
+<td>PanCam</td>
+<td>Coates et al. (2017), The PanCam instrument for the ExoMars rover, Astrobiology 17(6-7), 511-541</td>
+</tr>
+</tbody>
+</table>
+<p>Please don't edit this file to add your own parameters: it will be replaced when PCOT is updated.</p></div>
             </div>
         </div>
 

@@ -104,7 +104,15 @@
 </li>
                                     
 <li>
+    <a href="../../userguide/specparams/" class="dropdown-item">Spectral parameter files</a>
+</li>
+                                    
+<li>
     <a href="../../userguide/batch/" class="dropdown-item">Batch mode</a>
+</li>
+                                    
+<li>
+    <a href="../../userguide/jupyter/" class="dropdown-item">Using PCOT in Jupyter notebooks</a>
 </li>
                                     
 <li>
@@ -141,6 +149,10 @@
 </li>
                                     
 <li>
+    <a href="../config/" class="dropdown-item">The configuration system</a>
+</li>
+                                    
+<li>
     <a href="../nodeser/" class="dropdown-item">Node serialisation</a>
 </li>
                                     
@@ -169,7 +181,7 @@
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a rel="next" href="../nodeser/" class="nav-link">
+                                <a rel="next" href="../config/" class="nav-link">
                                     Next <i class="fa fa-arrow-right"></i>
                                 </a>
                             </li>
@@ -206,6 +218,10 @@
               </ul>
             </li>
             <li class="nav-item" data-bs-level="2"><a href="#adding-new-menu-items" class="nav-link">Adding new menu items</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#adding-configuration-settings" class="nav-link">Adding configuration settings</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -388,6 +404,12 @@ def addMenus(w):
 
 pcot.config.addMainWindowHook(addMenus)
 </code></pre>
+<h2 id="adding-configuration-settings">Adding configuration settings</h2>
+<p>Plugins can store their own settings in PCOT's configuration file by
+registering a <em>section handler</em> with <code>pcot.config.addConfigSection()</code>.
+The section is loaded as soon as it is registered and saved along with
+the rest of the configuration. See <a href="../config/">The configuration system</a>
+for details and an example.</p>
 <h2 id="adding-new-node-types">Adding new node types</h2>
 <p>Node types are represented by singletons of subclasses of <code>XFormType</code>
 (Nodes themselves are of type <code>XForm</code>, which stands for <em>transform</em> for

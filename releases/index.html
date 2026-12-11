@@ -104,7 +104,15 @@
 </li>
                                     
 <li>
+    <a href="../userguide/specparams/" class="dropdown-item">Spectral parameter files</a>
+</li>
+                                    
+<li>
     <a href="../userguide/batch/" class="dropdown-item">Batch mode</a>
+</li>
+                                    
+<li>
+    <a href="../userguide/jupyter/" class="dropdown-item">Using PCOT in Jupyter notebooks</a>
 </li>
                                     
 <li>
@@ -138,6 +146,10 @@
                                     
 <li>
     <a href="../devguide/plugins/" class="dropdown-item">Writing PCOT plugins</a>
+</li>
+                                    
+<li>
+    <a href="../devguide/config/" class="dropdown-item">The configuration system</a>
 </li>
                                     
 <li>
@@ -184,6 +196,10 @@
             <li class="nav-item" data-bs-level="1"><a href="#releases" class="nav-link">Releases</a>
               <ul class="nav flex-column">
             <li class="nav-item" data-bs-level="2"><a href="#production-releases" class="nav-link">Production releases</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#110-2026-12-11-mexico-cross" class="nav-link">1.1.0 2026-12-11 MEXICO CROSS</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -235,6 +251,202 @@ don't change the letter.</p>
 <p>For fun I've added Google Maps and NLS references to each site and a little
 bit of info. You can look them up on the Megalithic Portal for more.</p>
 <h2 id="production-releases">Production releases</h2>
+<h2 id="110-2026-12-11-mexico-cross">1.1.0 2026-12-11 MEXICO CROSS</h2>
+<p><strong>Upgrading from 1.0.0 LITTLE DENNIS in a repository install (i.e. cloned from github, not installed via Pypi):</strong> this release uses newer versions of several
+packages, including PySide6 and NumPy, so <code>git pull</code> is not enough - you also need
+<code>poetry install</code>. Remove the old PySide6 packages first, or Poetry may leave PySide6 broken
+and PCOT won't start:</p>
+<pre><code class="language-shell">pip uninstall -y PySide6 PySide6_Essentials PySide6_Addons PySide6_Pdf PySide6_WebEngine shiboken6
+poetry install
+</code></pre>
+<p>If you still have problems, delete the Conda environment and create it again. See
+<a href="../gettingstarted/installrun/#updating-pcot">Updating PCOT</a> for details.</p>
+<p>Changes</p>
+<ul>
+<li>Images can now carry per-band <em>ancillary data</em>, such as exposure time. Multifile inputs read it
+from "sidecar" files next to each band's image file (currently AUPE's <code>.png.xml</code> files), and ENVI
+and PDS4 inputs read it from the files themselves. The new <code>exposure()</code> function gives each band's
+exposure time in seconds, so <code>a/exposure(a)</code> normalises an image for exposure - but ENVI and PDS4
+images are usually already normalised, so take care. Ancillary data is kept by operations which
+don't change pixel values (such as cropping and band selection) and dropped by those which do.
+ENVI files written by earlier versions of PCOT contain placeholder exposure times of 0.01s, which
+will be read as real - don't rely on <code>exposure()</code> for those files. Plugins can add loaders for
+other sidecar formats with <code>add_multifile_sidecar_loader()</code> (in <code>pcot.ancillary.multifile</code>), and
+can put them ahead of the built-in loaders with <code>first=True</code>. AUPE sidecars also give each band's
+filter, which is used when the filename doesn't match the filter pattern - so files whose names say
+nothing about the filter can still be loaded. The filename takes priority, with a warning if the two
+disagree.</li>
+<li>Documents now record each input's method by name rather than by position, so they still load
+if input methods are added, removed or reordered in future versions. <strong>Documents saved with this
+version cannot be opened by earlier versions.</strong></li>
+<li>The sources of an ROI now appear in every band of the image it is applied to by the ROI nodes,
+<code>roiexpr</code>, <code>roidq</code> and <code>inset</code>, so data derived from an ROI can be traced back to where the ROI came from.
+Previously these sources could be lost further down the graph - for example, an ROI made by <code>roidq</code>
+from band R and used in a calculation on band G gave a result whose sources were only G (Issue #68). For plugin authors: an image <code>Datum</code> now always
+takes its sources from its <code>ImageCube</code>, and creating one with different sources is an error - set
+<code>img.sources</code> before wrapping the image instead.</li>
+<li>Fixed a bug where a painted ROI in a <code>roiexpr</code> node was loaded with a corrupted bounding box, so
+that saving the document again failed and <strong>destroyed the file</strong>. Documents affected by this but not
+yet re-saved will now load correctly.</li>
+<li>Saving a document, writing a new PARC file or saving the configuration no longer destroys the existing file if an error
+occurs during the save: the new file is written separately and only replaces the old one once it
+is complete. Appending to a PARC file is still done in place, so an error part way through an
+append can leave partial data in the file.</li>
+<li>If saving a document fails, a dialog now says so. Previously the error only appeared in the
+log, so it was easy to miss and think the document had been saved.</li>
+<li>Fixed a bug where <em>multidot</em> regions with a dot radius of 0 (single-pixel regions) were silently
+deleted when a document was loaded, so they seemed not to have been saved. They were saved
+correctly, so documents affected by this will now load with all their regions.</li>
+<li>Trackpad zooming works properly in the graph, image canvas and timeline views. Previously, scrolling
+on a trackpad (particularly on a Mac) zoomed far too fast and could zoom the graph out of sight.
+Scroll zooming is now smooth, the graph can't be zoomed out of sight, and you can pinch to zoom.
+Pinch zooming may not work on Linux, depending on the windowing system - older X servers
+don't support it.</li>
+<li>The <em>File/Show Filter and Reflectance Data</em> dialog now has a table of the selected camera's filters,
+giving each filter's position, centre wavelength, FWHM and transmission, and noting whether its
+response is simulated or clipped.</li>
+<li>Copying and pasting nodes now uses Qt's own clipboard, and PCOT no longer depends on the
+<code>pyperclip</code> package. On Linux you no longer need to install <code>xclip</code>, <code>xsel</code> or <code>wl-clipboard</code>
+for copy and paste to work. Linux clipboards vary a lot between distributions and desktops, so
+please report any problems with copying and pasting nodes.</li>
+<li>Splitter bars (such as the one between the image and the spectrum view in the canvas, when the spectrum is shown) now have a solid
+grip in the middle, to make it clearer that they can be dragged.</li>
+<li>The <em>sink</em> node's tab has a new <em>Save...</em> button, which saves the data it shows to a file: as a
+PARC file for images, numbers, ROIs and spectra, or as a CSV file for tables and spectra (the same CSV
+that <code>pcotbatch</code> writes). Non-image data is saved to a new default location, <code>saveddata</code> in the configuration. ROIs
+saved in PARC files can now be loaded again - previously this failed.</li>
+<li>Fixed three bugs with PARC files: saving an image as PARC from the image canvas always failed,
+undo or redo in a document with a PARC input failed with an error, and reading some PARC files
+holding several images, such as camera data files with flats, caused a fatal error.</li>
+<li>The PARC input shows the selected item's description and a status area, and only items which can
+be loaded can be selected. It now loads its data even if nothing in the graph reads the input.</li>
+<li>The main window's title now shows the document's filename, or "New" if it hasn't been saved.</li>
+<li>For Python scripts: changing the <code>params</code> of an ROI, <em>colourmap</em>, <em>manual register</em> or <em>stitch</em>
+node and then running the document has no effect unless <code>doc.graph.nodeDataFromParams()</code> is called
+first, because these nodes keep their real data elsewhere. The help for each of these nodes now has
+a <em>Scripting</em> section saying which data to edit directly instead, which is usually easier.</li>
+<li>ENVI input now handles many more kinds of file. Previously only 32-bit float BSQ data was supported:
+now BSQ, BIL and BIP interleaves, all the integer and float data types (except complex), both byte
+orders, header offsets, and files with no wavelengths are loaded. Pixels matching the header's
+<code>data ignore value</code> are marked as NODATA. ENVI files written by PCOT no longer have an ignore value
+of 241, but files written by earlier versions do, so any pixel which is exactly 241 in those files
+will be NODATA.</li>
+<li>ENVI headers' <code>data gain values</code> and <code>data offset values</code> can be applied to the data
+(as <code>gain × value + offset</code>) with a new checkbox in the ENVI input, or with
+<code>envi.apply_gains_and_offsets</code> in a <code>pcotbatch</code> parameter file, or the <code>apply_gains_and_offsets</code>
+argument to <code>Document.setInputENVI()</code> in Python scripts. This is off by default, because
+many files have already had them applied. They are stored as <code>gain</code> and <code>offset</code> ancillary data either
+way, and the new <code>ancillary()</code> function gets any numeric ancillary data from an image, such as
+<code>ancillary("gain", a)</code>.</li>
+<li>For Python scripts: <code>Document.setInputRGB()</code> now takes <code>debayer_algo</code>, <code>debayer_pattern</code>, <code>camera</code>
+and <code>neg_method</code> arguments, so an RGB input can be debayered without setting the input method's
+fields directly. Invalid values raise a <code>ValueError</code> (Issue #105).</li>
+<li>For Python scripts: <code>Document.getNodeByName()</code> now raises a <code>NameError</code> if more than one node has
+the given name. Previously it silently returned the first one, which might not be the node you meant.</li>
+<li>In <code>pcotbatch</code> parameter files, an RGB input's Bayer pattern (<code>rgb.debayer_pattern</code>) and a multifile
+input's camera (<code>multifile.camera</code>) are now left unchanged if not given. Previously, setting an RGB
+input's filename also reset its Bayer pattern to the default in the configuration, overriding the
+pattern saved in the document; and a multifile camera which happened to be the configuration's default
+camera was ignored, so it couldn't override a preset.</li>
+<li><code>pcotbatch</code> parameter files can change configuration settings, using the section names from the
+configuration file: for example <code>configuration.sigfigs = 3</code>, or <code>tabular-provider.orientation = wv_rows</code>
+for the layout of spectra CSV files. The changes only last for the run and are never saved. Because
+of this, a document with a node called <code>inputs</code>, <code>outputs</code>, <code>configuration</code> or <code>tabular-provider</code> can
+no longer be run in batch mode until the node is renamed.</li>
+<li>The <em>spectrum</em> node now outputs a new <code>spectra</code> type instead of a table. Spectra keep each
+value's uncertainty and DQ, and can be saved in PARC files. <strong>This changes the output of existing
+documents:</strong> rows are now sorted by ROI name (with numbers in numerical order, so "2" comes before
+"10"), and columns by ascending wavelength. Previously they followed the order of the inputs and
+bands. Graphs which connect the spectrum node to something expecting a table may need changing.
+The spectrum node's inputs can now be spectra as well as images, so the output of one spectrum node
+can be plotted together with images or other spectra in another.</li>
+<li>Spectra can be indexed in expressions by ROI name and wavelength: <code>a[0,440]</code> gives the value at
+440nm for ROI "0", with its uncertainty and DQ. The old table-style indexing, such as
+<code>a[0,m440,s440]</code>, still works. Unknown ROIs, wavelengths and columns are now errors, rather than
+giving "NA" and failing later.</li>
+<li>Tables and spectra are shown as tables (in rows and columns) in the sink node and other views of
+data, rather than as CSV text.</li>
+<li>Spectra now generate m (mean), sd (standard dev.) and n (sample count) columns. Previously the
+sample count was called "pixel count," but Enfys (and other possible spectral sources) will change that.</li>
+<li>The layout of spectra tables can be changed with the new <em>Table settings...</em> button above the table:
+values can be shown as separate mean, SD and sample count columns, mean and sample count only, or
+mean±SD and sample count, and wavelengths can be columns (one row per spectrum, as before) or rows
+(one row per wavelength). The sample count columns can also be hidden. The settings are saved in the configuration and apply to all spectra,
+<strong>including CSV files</strong> saved from the sink node or written by <code>pcotbatch</code>.</li>
+<li>Numbers in tables are now given to the number of significant figures set in the configuration
+(<code>sigfigs</code>), as they are elsewhere in PCOT. Previously they were rounded to five decimal places, so
+very small values were written as 0. Large values keep all the digits before the decimal point.</li>
+<li>The <em>spectrum</em> node's plot can show wavelengths in nm or microns, and its y-axis label can be
+changed (it is "reflectance" by default). The wavelength annotations no longer include "nm", because
+the unit is now on the x-axis label. The <em>View as table</em> button shows the spectra as a table, which can
+be saved as a CSV or PARC file. Axis labels in plots are no longer clipped at the edges of the plot.</li>
+<li>For plugin authors: plugins can now store their own settings in PCOT's configuration file, by
+registering a section handler with <code>pcot.config.addConfigSection()</code>. Settings belonging to a plugin
+which isn't loaded are kept when the configuration is saved. See
+<a href="../devguide/config/">The configuration system</a>.</li>
+<li>The <em>reflectance</em> node has a new <em>calib</em> output giving its calibration data (the fit for each
+filter and the points it was made from), which can be saved as a PARC file. Its input can also be
+calibration data instead of an image, such as data loaded from a PARC file: the fits are then redone
+using the node's fudge settings, and the target and angle controls are disabled.</li>
+<li>The <em>calibrate</em> node now takes calibration data (from a <em>reflectance</em> node or loaded from a file)
+instead of separate <em>m</em> and <em>c</em> inputs, and matches each band of the image to the calibration by
+filter. <strong>Documents using the old calibrate node need to be rewired:</strong> connect the reflectance
+node's <em>calib</em> output to the calibrate node's <em>calib</em> input. There is also a <code>calibrate(img, calib)</code>
+function, so scripts can calibrate many images with the same calibration data.</li>
+<li>Fixed a bug where undoing a change to an input (such as choosing a different file or PARC item) restored
+the old settings but kept the new data, so the graph - and the document, if saved - had the wrong data
+for the input. Undo now restores the input's data too, without reading any files, so it works even if
+the original files are missing. <strong>Undo now keeps old input data in memory:</strong> after changing an input's
+data, up to 16 earlier versions (8 undo and 8 redo steps) may be kept until they drop off the undo
+history, which can use a lot of memory with large images.</li>
+<li>All changes to inputs can now be undone - previously only choosing an ENVI or RGB file or a PARC item
+could be. This includes PDS4 inputs (reading, the multiplier, rescanning and product selection), RGB
+debayering and camera settings, the ENVI gains and offsets option, multifile settings, and switching
+between input methods. An open input window now updates after any undo or redo.</li>
+<li>PCOT now runs on Python 3.12 as well as 3.11, and no longer insists on an exact version of
+OpenCV - any OpenCV from 4.10 can be used. PySide6 has moved from 6.9.3 to 6.12, and any 6.12.x
+release can be used. PCOT can now also be
+installed from PyPI with <code>pip install pcot</code> - see the installation instructions.</li>
+<li>PCOT now uses NumPy 2, along with newer versions of scikit-image (0.26) and of the <code>proctools</code>
+and <code>passthrough</code> packages used to read PDS4 data. Repository installs need <code>poetry install</code> to
+get these new versions - see the upgrading notes above. Results should be unchanged. Plugins which
+use NumPy directly may need changes for NumPy 2 - see the
+<a href="https://numpy.org/devdocs/numpy_2_0_migration_guide.html">NumPy 2 migration guide</a>.</li>
+<li>In Jupyter notebooks, images now display themselves: if an image (or a <code>Datum</code> holding one) is the
+value of a cell, it is shown with its ROIs and annotations. Sets of spectra display as a spectrum plot,
+and the new <code>pcot.plotting.spectrum</code> function draws spectrum plots with any of the spectrum node's
+settings, in notebooks or scripts. Similarly, <code>pcot.plotting.histogram</code> plots histograms of an image's
+bands, and calibration data from the reflectance node displays as the node's plot, which
+<code>pcot.plotting.reflectance</code> draws with other settings. See
+<a href="../userguide/jupyter/">Using PCOT in Jupyter notebooks</a>.</li>
+<li>The histogram node's bins now span only the pixels it counts. Previously BAD pixels, and pixels inside
+the bounding box of a non-rectangular ROI but outside the ROI itself, could stretch the range (or, if they
+held NaN, stop the node working), though they were never counted. Histograms of such images will have
+different bins from before.</li>
+<li>The histogram node now outputs <em>histogram</em> data rather than a table, in the same way that the spectrum
+node outputs spectra. It shows as a table with a row for each bin, giving its lower and upper edges, and
+a column of counts for each band, headed with the band's wavelength (or its sources, for bands without
+a single filter) - the other way round from before, so <strong>CSV files saved from it will be laid out
+differently</strong>. In notebooks and scripts it displays as the node's plot, and gives the counts and
+bin edges as numpy arrays.</li>
+<li>When PCOT is used as a library, it no longer changes the program's logging setup, and by default
+shows only its warnings and errors rather than its informational messages. Scripts which relied on
+seeing those messages can turn them back on - see "Logging" in the <a href="../devguide/library/">library guide</a>.
+The <code>pcot</code> and <code>pcotbatch</code> commands are unaffected.</li>
+<li>You can now add your own spectral parameters for the <em>spectral parameter</em> node. Write a YAML file
+of parameter groups and add it to "locations of user spectral parameters" in the settings. The groups
+are loaded when PCOT next starts and appear in the node alongside the built-in ones. A group can't have
+the same name as a built-in group or a group in another of your files. If a file is missing or has an
+error in it, none of its groups are loaded and PCOT tells you why when it starts. Documents store only
+the names of the group and parameter, so anyone you send a document to will need your file too. See
+<a href="../userguide/specparams/">Spectral parameter files</a> for the file format.</li>
+</ul>
+<p>Site</p>
+<ul>
+<li><a href="https://www.google.com/maps/place/50%C2%B011'47.1%22N+5%C2%B024'46.5%22W/@50.1961715,-5.412831,179m">Google maps</a></li>
+<li><a href="https://maps.nls.uk/geo/explore/#zoom=17.0&amp;lat=50.19530&amp;lon=-5.41662&amp;layers=6&amp;b=ESRIWorld&amp;o=100&amp;marker=50.19537,-5.41682">NLS Map (prior location)</a></li>
+<li>A medieval cross, recently moved into the graveyard of St. Phillack's church. It marked the path to Lelant ferry and church, and may have been a glebe boundary marker.</li>
+</ul>
 <h2 id="100-2026-09-16-little-dennis">1.0.0 2026-09-16 LITTLE DENNIS</h2>
 <p>The big one: PCOT has been migrated from PySide2 (Qt5) to PySide6 (Qt6), which is why this is
 the first major version bump. Most of the migration is invisible to users - it's the same UI -

@@ -104,7 +104,15 @@
 </li>
                                     
 <li>
+    <a href="../../userguide/specparams/" class="dropdown-item">Spectral parameter files</a>
+</li>
+                                    
+<li>
     <a href="../../userguide/batch/" class="dropdown-item">Batch mode</a>
+</li>
+                                    
+<li>
+    <a href="../../userguide/jupyter/" class="dropdown-item">Using PCOT in Jupyter notebooks</a>
 </li>
                                     
 <li>
@@ -138,6 +146,10 @@
                                     
 <li>
     <a href="../plugins/" class="dropdown-item">Writing PCOT plugins</a>
+</li>
+                                    
+<li>
+    <a href="../config/" class="dropdown-item">The configuration system</a>
 </li>
                                     
 <li>
@@ -183,6 +195,10 @@
             
             <li class="nav-item" data-bs-level="1"><a href="#release-procedure" class="nav-link">Release procedure</a>
               <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#release-candidates" class="nav-link">Release candidates</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
               </ul>
             </li>
         </ul>
@@ -195,7 +211,9 @@
 <ol>
 <li>Create a new version number and codeword. For the version number, use   <a href="https://semver.org">semantic versioning</a>. This means:<ul>
 <li>Version number in MAJOR.MINOR.PATCH format</li>
-<li>append "-alpha" if we are still in alpha</li>
+<li>The number must be a <a href="https://peps.python.org/pep-0440/">PEP 440</a> version, because it
+  is also the PyPI package version. For a pre-release, append the PEP 440 suffix directly
+  with no hyphen: "1.2.0a1", "1.2.0b1" or "1.2.0rc1" (not "1.2.0-alpha").</li>
 <li>increment the MAJOR number if backward incompatible changes are introduced</li>
 <li>increment the MINOR number if new, backward compatible changes are introduced OR if deprecating functionality.</li>
 <li>increment the PATCH number if backward compatible bug fixes are introduced</li>
@@ -205,8 +223,9 @@
 </li>
 </ul>
 </li>
-<li>Edit <strong>PCOT/src/pcot/VERSION.txt</strong> to add the new version data, also specifying codename and the date (in ISO 8601, YYYY-MM-DD format).</li>
-<li>Edit <strong>PCOT/pyproject.toml</strong> to add the new version data (without the codename)</li>
+<li>Edit <strong>PCOT/src/pcot/VERSION.txt</strong> to add the new version data, also specifying codename and the date (in ISO 8601, YYYY-MM-DD format), e.g. <code>1.2.0 2027-03-01 NINE LADIES</code>.</li>
+<li>Edit <strong>PCOT/pyproject.toml</strong> to add the new version data: exactly the same number as in VERSION.txt, without the date or codename.</li>
+<li>Run <strong>pytest tests/config/test_version_check.py</strong> to check that the two version numbers match and are valid PEP 440.</li>
 <li>Run <strong>poetry update</strong> and <strong>poetry install</strong> on both Windows and Linux and check PCOT still runs (and that the title bar and About version data is correct)</li>
 <li>Run <strong>generate_autodocs.py</strong> in <strong>mkdocs</strong> to get up-to-date autodocs.</li>
 <li>Create a list of the changes by looking at the Git log and add this to <strong>PCOT/mkdocs/docs/releases.md</strong> under a new section for the new release.</li>
@@ -224,14 +243,79 @@
 <li>goto repo on github</li>
 <li>Click on "releases" on the right hand side</li>
 <li>"Draft new release"</li>
-<li>Tag should be in the form "v0.12.0-beta"</li>
-<li>Title should be the full title with codename "v0.12.0-beta JOANEY HOW"</li>
+<li>Tag should be "v" followed by the version number, e.g. "v1.2.0" (or "v1.2.0b1" for a pre-release)</li>
+<li>Title should be the full title with codename, e.g. "v1.2.0 NINE LADIES"</li>
 <li>Copy the markdown description of the new release from releases.md into the release notes</li>
 <li>Set (or not) the pre-release flag</li>
 <li>Push the button!</li>
 </ol>
 </li>
-</ol></div>
+<li>Upload the release to <a href="https://pypi.org/project/pcot/">PyPI</a>. This needs a PyPI API token for an
+    owner of the project, in a <code>[pypi]</code> section of <code>~/.pypirc</code>.<ol>
+<li>Check out the release commit with a clean working tree, and delete any old files in <strong>dist</strong></li>
+<li>Run <strong>poetry build</strong>, which creates a wheel and a source archive in <strong>dist</strong></li>
+<li>Run <code>twine check dist/*</code> to check the package metadata</li>
+<li>Run <code>twine upload dist/*</code></li>
+<li>Check <a href="https://pypi.org/project/pcot/">https://pypi.org/project/pcot/</a> shows the new version, and test it with <strong>pip install pcot</strong> in a fresh environment</li>
+<li>A version can never be uploaded twice, even if it's deleted from PyPI. If anything is wrong, fix it and release a new version. To try a release first, upload a pre-release version (e.g. "1.2.0rc1"), which pip only installs if asked with <strong>pip install --pre pcot</strong>.</li>
+</ol>
+</li>
+</ol>
+<h2 id="release-candidates">Release candidates</h2>
+<p>A release candidate (e.g. "1.2.0rc1") is a trial release on PyPI, so that people can install and test
+a release before it's final. It's made from the development branch rather than master, and the
+documentation site isn't updated. pip only installs it if asked for it by version or with <strong>--pre</strong>.
+The commands below are for PowerShell, in the PCOT conda environment; replace "1.2.0rc1" with the
+real version.</p>
+<ol>
+<li>Prepare the branch:<ol>
+<li>Check out the development branch and pull, so it matches the repository</li>
+<li>Run <strong>pytest</strong> and check that all the tests pass</li>
+<li>Run <strong>git status --short src</strong> and check that it prints nothing. <strong>poetry build</strong> packages
+   everything in <strong>src/pcot</strong>, so any stray files there would be uploaded too.</li>
+<li>Run <strong>poetry lock --check</strong> to check that <strong>poetry.lock</strong> matches <strong>pyproject.toml</strong></li>
+</ol>
+</li>
+<li>Set the version:<ol>
+<li>Change the first word of <strong>src/pcot/VERSION.txt</strong> to the new version, keeping the date (or
+   "TBD") and codename, e.g. <code>1.2.0rc1 TBD NINE LADIES</code></li>
+<li>Set the same version in <strong>pyproject.toml</strong>, e.g. <code>version = "1.2.0rc1"</code></li>
+<li>Run <strong>pytest tests/config/test_version_check.py</strong></li>
+<li>Commit with "version bump for 1.2.0rc1" and push</li>
+</ol>
+</li>
+<li>Build the package:<ol>
+<li>Delete any old files in <strong>dist</strong>: <code>Remove-Item dist\* -ErrorAction SilentlyContinue</code></li>
+<li>Run <code>poetry build</code>. <strong>dist</strong> should then hold just a wheel and a source archive for the
+   new version.</li>
+<li>Run <code>uvx twine check dist\*</code> to check the package metadata. If <strong>uvx</strong> isn't available,
+   install twine with <code>pip install twine</code> and run <code>twine</code> directly.</li>
+</ol>
+</li>
+<li>Try it on <a href="https://test.pypi.org/project/pcot/">TestPyPI</a> (optional, but cheap). This needs a
+   TestPyPI token in a <code>[testpypi]</code> section of <code>~/.pypirc</code>.<ol>
+<li>Run <code>uvx twine upload --repository testpypi dist\*</code></li>
+<li>Check that the project page on TestPyPI shows the README properly, including the logo</li>
+<li>Make a new environment: <code>conda create -n pcotrc python=3.12</code>, then <code>conda activate pcotrc</code></li>
+<li>Install the candidate into it. TestPyPI doesn't have PCOT's dependencies, so pip is told to
+   get them from PyPI: <code>pip install --index-url https://test.pypi.org/simple/ --extra-index-url
+   https://pypi.org/simple/ pcot==1.2.0rc1 jupyterlab</code></li>
+<li>Run <code>pcot</code> and check that it reports the right version in its title bar and About box</li>
+<li>If you use notebooks, also check that an image and a set of spectra display in one</li>
+<li>If anything is wrong, fix it and start again with the next candidate number (e.g. "1.2.0rc2"):
+   a version can't be uploaded twice, to TestPyPI or to PyPI</li>
+</ol>
+</li>
+<li>Upload to <a href="https://pypi.org/project/pcot/">PyPI</a> - the same files, without building again - with
+   <code>uvx twine upload dist\*</code>. Then check the project page shows the new version, and test it in a
+   new environment with <strong>pip install --pre pcot==1.2.0rc1</strong>.</li>
+<li>Tag the release with <code>git tag v1.2.0rc1</code>, and push the tag with <code>git push origin v1.2.0rc1</code>.
+   If you like, also make a GitHub release from the tag, with the pre-release flag set (see step 13
+   above).</li>
+</ol>
+<p>Don't merge into master or upload the documentation for a release candidate - those are done for the
+final release, which follows the full procedure above with the version set back to the plain number
+(e.g. "1.2.0") and the release date filled in.</p></div>
             </div>
         </div>
 

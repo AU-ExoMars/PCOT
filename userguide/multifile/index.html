@@ -104,7 +104,15 @@
 </li>
                                     
 <li>
+    <a href="../specparams/" class="dropdown-item">Spectral parameter files</a>
+</li>
+                                    
+<li>
     <a href="../batch/" class="dropdown-item">Batch mode</a>
+</li>
+                                    
+<li>
+    <a href="../jupyter/" class="dropdown-item">Using PCOT in Jupyter notebooks</a>
 </li>
                                     
 <li>
@@ -138,6 +146,10 @@
                                     
 <li>
     <a href="../../devguide/plugins/" class="dropdown-item">Writing PCOT plugins</a>
+</li>
+                                    
+<li>
+    <a href="../../devguide/config/" class="dropdown-item">The configuration system</a>
 </li>
                                     
 <li>
@@ -218,6 +230,10 @@
               </ul>
             </li>
             <li class="nav-item" data-bs-level="2"><a href="#reading-raw-binary-files" class="nav-link">Reading raw binary files</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#ancillary-data-from-sidecar-files" class="nav-link">Ancillary data from sidecar files</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -425,6 +441,34 @@ how big it is (the "offset")</li>
 <li>Big-endian data</li>
 </ul>
 </div>
+<h2 id="ancillary-data-from-sidecar-files">Ancillary data from sidecar files</h2>
+<p>Some cameras save extra information about each image, such as its exposure time, in a separate
+"sidecar" file next to the image file. When the multifile input loads each band's file, it looks
+for a sidecar alongside it, and attaches any data it finds to that band as <em>ancillary data</em>. This
+is saved in the document along with the image.</p>
+<p>Currently the only sidecar format PCOT understands is AUPE's: an XML file with the same name as
+the image file plus <code>.xml</code> (e.g. <code>Set18_LWAC01.png.xml</code> next to <code>Set18_LWAC01.png</code>), from which
+PCOT reads the exposure time and the filter the image was captured through.</p>
+<h3 id="filters-from-sidecar-files">Filters from sidecar files</h3>
+<p>If a band's filename doesn't match the filter pattern, or gives a filter that isn't in the camera,
+PCOT uses the filter number and lens in the sidecar instead. It tries the lens and number
+together (e.g. <code>L04</code>, for cameras whose filter positions include the lens) and then the number
+on its own (e.g. <code>04</code>). So files whose names say nothing about the filter can still be loaded,
+as long as they have sidecars.</p>
+<p>The filename always takes priority. If the filename and the sidecar give different filters, the
+filename's is used and a warning appears in the log. If neither gives a filter, an error in the
+log says why, and that band has no filter (like any other band whose filter can't be found).</p>
+<p>You can get the exposure time of each band with the <code>exposure()</code> function in an <em>expr</em> node. This
+gives a vector of times in seconds, one per band, so you can normalise an image for exposure with
+<code>a/exposure(a)</code>.</p>
+<p>Ancillary data describes how the image was captured, so it stays with the image through operations
+which don't change its pixel values - cropping, selecting bands (e.g. <code>a$640</code>), merging bands and so
+on - but is dropped by operations which do, such as arithmetic. This means that the result of
+<code>a/exposure(a)</code> has no exposure data, so you can't accidentally normalise it twice: <code>exposure()</code>
+will give an error instead.</p>
+<p>Band files without a sidecar are fine - those bands just have no ancillary data. If a sidecar
+exists but can't be read (perhaps because it's in a newer format), a warning appears in the log
+and the image still loads.</p>
 <h2 id="missing-files-and-directories">Missing files and directories</h2>
 <p>PCOT documents are often shared without the original source images, so it's
 common to open a <code>.pcot</code> file on a machine where the directory (or some of the

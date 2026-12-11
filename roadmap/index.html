@@ -104,7 +104,15 @@
 </li>
                                     
 <li>
+    <a href="../userguide/specparams/" class="dropdown-item">Spectral parameter files</a>
+</li>
+                                    
+<li>
     <a href="../userguide/batch/" class="dropdown-item">Batch mode</a>
+</li>
+                                    
+<li>
+    <a href="../userguide/jupyter/" class="dropdown-item">Using PCOT in Jupyter notebooks</a>
 </li>
                                     
 <li>
@@ -138,6 +146,10 @@
                                     
 <li>
     <a href="../devguide/plugins/" class="dropdown-item">Writing PCOT plugins</a>
+</li>
+                                    
+<li>
+    <a href="../devguide/config/" class="dropdown-item">The configuration system</a>
 </li>
                                     
 <li>
@@ -193,15 +205,18 @@
             
             <li class="nav-item" data-bs-level="1"><a href="#development-roadmap" class="nav-link">Development roadmap</a>
               <ul class="nav flex-column">
-            <li class="nav-item" data-bs-level="2"><a href="#in-next-release" class="nav-link">In next release</a>
+            <li class="nav-item" data-bs-level="2"><a href="#coding" class="nav-link">Coding</a>
               <ul class="nav flex-column">
               </ul>
             </li>
+            <li class="nav-item" data-bs-level="2"><a href="#outstanding-documentation" class="nav-link">Outstanding documentation</a>
+              <ul class="nav flex-column">
               </ul>
             </li>
-            
-            <li class="nav-item" data-bs-level="1"><a href="#others" class="nav-link">Others</a>
+            <li class="nav-item" data-bs-level="2"><a href="#other" class="nav-link">Other</a>
               <ul class="nav flex-column">
+              </ul>
+            </li>
               </ul>
             </li>
         </ul>
@@ -210,34 +225,30 @@
                     <div class="col-md-9" role="main">
 
 <h1 id="development-roadmap">Development roadmap</h1>
-<h2 id="in-next-release">In next release</h2>
-<ul>
-<li>HRC colour correction</li>
-</ul>
-<h1 id="others">Others</h1>
+<p>This is a very rough list of things that we know that we need to do.</p>
+<h2 id="coding">Coding</h2>
 <ul>
 <li>Cull nodes which can be <em>expr</em> functions</li>
 <li>Reorganise the node palette</li>
-<li>
-<p>Obtain user stories and feedback</p>
-</li>
-<li>
-<p>Change from Conda+Poetry to UV for virtual environment and dependency
-management. This will change the installation procedure.</p>
-</li>
-<li>
-<p>Filter aberration</p>
-<ul>
+<li>Improvements for automated pipeline functionality if required</li>
+<li>Filter aberration<ul>
 <li>Filter aberration parameters need to be obtained and added to config</li>
 <li>Node (or func??) to convert aberration to image</li>
 <li>Calculate and process in canvas spectrum</li>
 <li>Calculate and process in <em>spectrum</em> node</li>
 </ul>
 </li>
-<li>
-<p>Obtain user stories for analysis of HK data (which could potentially
-get messy, as these are likely to be time series)</p>
-</li>
+</ul>
+<h2 id="outstanding-documentation">Outstanding documentation</h2>
+<ul>
+<li>Script usage</li>
+<li>Pipeline handling</li>
+</ul>
+<h2 id="other">Other</h2>
+<ul>
+<li>Obtain user stories and feedback</li>
+<li>Obtain user stories for analysis of HK data (which could potentially
+get messy, as these are likely to be time series)</li>
 </ul></div>
             </div>
         </div>

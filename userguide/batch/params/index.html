@@ -104,7 +104,15 @@
 </li>
                                     
 <li>
+    <a href="../../specparams/" class="dropdown-item">Spectral parameter files</a>
+</li>
+                                    
+<li>
     <a href="../" class="dropdown-item">Batch mode</a>
+</li>
+                                    
+<li>
+    <a href="../../jupyter/" class="dropdown-item">Using PCOT in Jupyter notebooks</a>
 </li>
                                     
 <li>
@@ -138,6 +146,10 @@
                                     
 <li>
     <a href="../../../devguide/plugins/" class="dropdown-item">Writing PCOT plugins</a>
+</li>
+                                    
+<li>
+    <a href="../../../devguide/config/" class="dropdown-item">The configuration system</a>
 </li>
                                     
 <li>
@@ -200,6 +212,10 @@
               </ul>
             </li>
             <li class="nav-item" data-bs-level="2"><a href="#using-jinja2-templates" class="nav-link">Using Jinja2 templates</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#configuration-settings" class="nav-link">Configuration settings</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -399,6 +415,9 @@ run
 # but this won't happen if the previous command was also a &quot;run&quot;, which
 # it will be here.
 </code></pre>
+<p><strong>Warning:</strong> appending to a PARC file modifies it in place. If an error occurs part way through
+an append, the PARC may be left with partial data in it. Writing a new PARC (without <code>append</code>) is
+safe: an existing file is only replaced once the new one has been written successfully.</p>
 <h3 id="jinja2-extensions">Jinja2 extensions</h3>
 <p>PCOT automatically sets up the following Jinja2 variables for you to use:</p>
 <table>
@@ -520,6 +539,26 @@ inputs.0.envi.filename = input{{i}}.hdr     # change input 0
 outputs.0.filename = output{{i}}.png        # and change the output filename
 {{ endfor }}
 </code></pre>
+<h2 id="configuration-settings">Configuration settings</h2>
+<p>PCOT's <a href="../../settings/">settings</a> can also be changed in a parameter file. They are in sections
+named after the sections of the configuration file, <code>pcot_config.yaml</code>:</p>
+<ul>
+<li><code>configuration</code> - the main settings, as shown in the settings dialog</li>
+<li><code>tabular-provider</code> - how spectra are laid out in tables and CSV files (the <em>Table settings...</em> button
+in table views)</li>
+</ul>
+<p>Plugins may add more sections. For example:</p>
+<pre><code class="language-txt">configuration.sigfigs = 3                   # three significant figures in output
+tabular-provider.orientation = wv_rows      # one row per wavelength in spectra CSV files
+.sample_count = n                           # without the sample counts
+</code></pre>
+<p>These changes only last for the run: the settings go back to how they were afterwards, even if the
+run fails, and they are never saved to the configuration file. The <code>reset</code> command works on them too.</p>
+<p>A few settings are only used when PCOT starts, so changing them here has no effect:
+<code>locations.pluginpath</code>, <code>qt_platform</code> and <code>loadfile</code>.</p>
+<p>A node can't be called <code>inputs</code>, <code>outputs</code> or the name of a configuration section, because the
+parameter file couldn't tell them apart - running a document with such a node gives an error, and
+you'll need to rename the node.</p>
 <h2 id="a-more-complex-example">A more complex example</h2>
 <p><a href="../complex/">This page</a> describes a much more complex example which uses Jinja2 to read a list
 of files from another file, and run a document on each file.</p>

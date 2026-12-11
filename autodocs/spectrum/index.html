@@ -104,7 +104,15 @@
 </li>
                                     
 <li>
+    <a href="../../userguide/specparams/" class="dropdown-item">Spectral parameter files</a>
+</li>
+                                    
+<li>
     <a href="../../userguide/batch/" class="dropdown-item">Batch mode</a>
+</li>
+                                    
+<li>
+    <a href="../../userguide/jupyter/" class="dropdown-item">Using PCOT in Jupyter notebooks</a>
 </li>
                                     
 <li>
@@ -138,6 +146,10 @@
                                     
 <li>
     <a href="../../devguide/plugins/" class="dropdown-item">Writing PCOT plugins</a>
+</li>
+                                    
+<li>
+    <a href="../../devguide/config/" class="dropdown-item">The configuration system</a>
 </li>
                                     
 <li>
@@ -202,11 +214,13 @@
 <h2 id="description">Description</h2>
 <p>Show the mean intensities for each frequency band in each region of interest (ROI) in each input.
 If an input has no ROI, the intensities of all the pixels in the input are used.</p>
-<p>It's quite possible for the different inputs to be different images, to permit comparison.</p>
+<p>Each input can be an image or a set of spectra (for example, the output of another spectrum node).
+It's quite possible for the different inputs to be different images, to permit comparison.</p>
 <p>Each region (or input) has a separate line in
-the resulting plot, labelled with the annotation for the ROI (or "inputN" for an input with no ROI).
-If ROIs in different inputs have the same annotation, they are labelled as "inN:annotation" where N is
-the input number.</p>
+the resulting plot, labelled with the annotation for the ROI (or "inN" for an image input with no ROI).
+If ROIs in different images have the same annotation, they are labelled as "inN:annotation" where N is
+the input number. Spectra from a spectra input keep their names unless another input has a spectrum
+with the same name, in which case they are also prefixed with "inN:".</p>
 <p>Each pixel has its own variance, so the shown variance is the pooled variance of all the pixels in
 the region. This is calculated as the variance of the means, plus the mean of the variances
 (Rudmin, J. W. (2010). Calculating the exact pooled variance. arXiv preprint arXiv:1007.1012). We
@@ -214,14 +228,14 @@ assume the number of samples that went into each pixel is the same.
 For those who might want to work with a library, SpectrumSet handles this part of the operation.</p>
 <p>If a point has data with BAD DQ bits in a band, those pixels are ignored in that band. If there
 are no good points, the point is not plotted for that band.</p>
-<p>A table of the values is also produced, and this output as a table datum. The table has one row per
+<p>The spectra are output as a spectra datum, which can be shown as a table. The table has one row per
 ROI or input, and the columns</p>
 <ul>
 <li>name - the name of the ROI or input</li>
 <li>m<em>wavelength</em> - the mean intensity for the given wavelength band</li>
 <li>s<em>wavelength</em> - the population standard deviation of the mean intensity for the given wavelength band</li>
-<li>p<em>wavelength</em> - the number of pixels in the given wavelength band (usually the same as the number of pixels in
-the ROI, but may be fewer if the ROI has "bad" pixels in that band)</li>
+<li>n<em>wavelength</em> - the number of samples (pixels) in the given wavelength band
+    (usually the same as the number of pixels in the ROI, but may be fewer if the ROI has "bad" pixels in that band)</li>
 </ul>
 <p>The last two columns are repeated for each wavelength band.</p>
 
@@ -241,50 +255,50 @@ the ROI, but may be fewer if the ROI has "bad" pixels in that band)</li>
 <tr>
 <td>0</td>
 <td>0</td>
-<td>img</td>
-<td>a single line in the plot</td>
+<td>any</td>
+<td>an image or a set of spectra</td>
 </tr>
 <tr>
 <td>1</td>
 <td>1</td>
-<td>img</td>
-<td>a single line in the plot</td>
+<td>any</td>
+<td>an image or a set of spectra</td>
 </tr>
 <tr>
 <td>2</td>
 <td>2</td>
-<td>img</td>
-<td>a single line in the plot</td>
+<td>any</td>
+<td>an image or a set of spectra</td>
 </tr>
 <tr>
 <td>3</td>
 <td>3</td>
-<td>img</td>
-<td>a single line in the plot</td>
+<td>any</td>
+<td>an image or a set of spectra</td>
 </tr>
 <tr>
 <td>4</td>
 <td>4</td>
-<td>img</td>
-<td>a single line in the plot</td>
+<td>any</td>
+<td>an image or a set of spectra</td>
 </tr>
 <tr>
 <td>5</td>
 <td>5</td>
-<td>img</td>
-<td>a single line in the plot</td>
+<td>any</td>
+<td>an image or a set of spectra</td>
 </tr>
 <tr>
 <td>6</td>
 <td>6</td>
-<td>img</td>
-<td>a single line in the plot</td>
+<td>any</td>
+<td>an image or a set of spectra</td>
 </tr>
 <tr>
 <td>7</td>
 <td>7</td>
-<td>img</td>
-<td>a single line in the plot</td>
+<td>any</td>
+<td>an image or a set of spectra</td>
 </tr>
 </tbody>
 </table>
@@ -301,18 +315,18 @@ the ROI, but may be fewer if the ROI has "bad" pixels in that band)</li>
 <tbody>
 <tr>
 <td>0</td>
-<td>data</td>
-<td>table</td>
-<td>a CSV output (use 'dump' or 'sink' to read it)</td>
+<td>spectra</td>
+<td>spectra</td>
+<td>a set of spectra</td>
 </tr>
 </tbody>
 </table>
 <h3 id="parameters">Parameters</h3>
-<table border='1' style='border-collapse: collapse;'><tr><td rowspan="13" style="border-right: none;">spectrum</td><td rowspan="1" style="border-right: none;">sortlist: list of string (default '[]')</td><td rowspan="1" style="border-left: none;">List of inputs to sort by</td></tr><tr><td rowspan="1" style="border-right: none;">legendFontSize: integer (default 8)</td><td rowspan="1" style="border-left: none;">Legend font size</td></tr><tr><td rowspan="1" style="border-right: none;">axisFontSize: integer (default 8)</td><td rowspan="1" style="border-left: none;">Axis font size</td></tr><tr><td rowspan="1" style="border-right: none;">labelFontSize: integer (default 12)</td><td rowspan="1" style="border-left: none;">Label font size</td></tr><tr><td rowspan="1" style="border-right: none;">bottomSpace: integer (default 0)</td><td rowspan="1" style="border-left: none;">Bottom space</td></tr><tr><td rowspan="1" style="border-right: none;">rightSpace: integer (default 0)</td><td rowspan="1" style="border-left: none;">Right space</td></tr><tr><td rowspan="1" style="border-right: none;">stackSep: integer (default 0)</td><td rowspan="1" style="border-left: none;">Stack separation</td></tr><tr><td rowspan="1" style="border-right: none;">errorbarmode: string (none, stderror, stddev) (default 'stddev')</td><td rowspan="1" style="border-left: none;">Error bar mode</td></tr><tr><td rowspan="1" style="border-right: none;">colourmode: string (fromROIs, scheme1, scheme2) (default 'fromROIs')</td><td rowspan="1" style="border-left: none;">Colour mode</td></tr><tr><td rowspan="1" style="border-right: none;">bandwidthmode: string (none, errorbar, vertbar) (default 'none')</td><td rowspan="1" style="border-left: none;">Bandwidth mode</td></tr><tr><td rowspan="1" style="border-right: none;">ignorePixSD: boolean (default False)</td><td rowspan="1" style="border-left: none;">Ignore pixel standard deviation</td></tr><tr><td rowspan="1" style="border-right: none;">fixedYAxis: boolean (default False)</td><td rowspan="1" style="border-left: none;">Y axis fixed to [0,1]</td></tr><tr><td rowspan="1" style="border-right: none;">annotate: string (none, line, linefwhm) (default 'none')</td><td rowspan="1" style="border-left: none;">Wavelength annotation mode</td></tr></table>
+<table border='1' style='border-collapse: collapse;'><tr><td rowspan="15" style="border-right: none;">spectrum</td><td rowspan="1" style="border-right: none;">sortlist: list of string (default '[]')</td><td rowspan="1" style="border-left: none;">List of inputs to sort by</td></tr><tr><td rowspan="1" style="border-right: none;">legendFontSize: integer (default 8)</td><td rowspan="1" style="border-left: none;">Legend font size</td></tr><tr><td rowspan="1" style="border-right: none;">axisFontSize: integer (default 8)</td><td rowspan="1" style="border-left: none;">Axis font size</td></tr><tr><td rowspan="1" style="border-right: none;">labelFontSize: integer (default 12)</td><td rowspan="1" style="border-left: none;">Label font size</td></tr><tr><td rowspan="1" style="border-right: none;">bottomSpace: integer (default 0)</td><td rowspan="1" style="border-left: none;">Bottom space</td></tr><tr><td rowspan="1" style="border-right: none;">rightSpace: integer (default 0)</td><td rowspan="1" style="border-left: none;">Right space</td></tr><tr><td rowspan="1" style="border-right: none;">stackSep: integer (default 0)</td><td rowspan="1" style="border-left: none;">Stack separation</td></tr><tr><td rowspan="1" style="border-right: none;">errorbarmode: string (none, stderror, stddev) (default 'stddev')</td><td rowspan="1" style="border-left: none;">Error bar mode</td></tr><tr><td rowspan="1" style="border-right: none;">colourmode: string (fromROIs, scheme1, scheme2) (default 'fromROIs')</td><td rowspan="1" style="border-left: none;">Colour mode</td></tr><tr><td rowspan="1" style="border-right: none;">bandwidthmode: string (none, errorbar, vertbar) (default 'none')</td><td rowspan="1" style="border-left: none;">Bandwidth mode</td></tr><tr><td rowspan="1" style="border-right: none;">ignorePixSD: boolean (default False)</td><td rowspan="1" style="border-left: none;">Ignore pixel standard deviation</td></tr><tr><td rowspan="1" style="border-right: none;">fixedYAxis: boolean (default False)</td><td rowspan="1" style="border-left: none;">Y axis fixed to [0,1]</td></tr><tr><td rowspan="1" style="border-right: none;">annotate: string (none, line, linefwhm) (default 'none')</td><td rowspan="1" style="border-left: none;">Wavelength annotation mode</td></tr><tr><td rowspan="1" style="border-right: none;">wavelength_units: string (nm, microns) (default 'nm')</td><td rowspan="1" style="border-left: none;">Wavelength units</td></tr><tr><td rowspan="1" style="border-right: none;">y_label: string (default 'reflectance')</td><td rowspan="1" style="border-left: none;">Y axis label</td></tr></table>
 
 <hr />
 <p>Automatically generated by generate_autodocs.py</p>
-<p>Date: 2026-10-14T16:43:41.354343</p></div>
+<p>Date: 2026-12-11T16:51:48.865524</p></div>
             </div>
         </div>
 

@@ -104,7 +104,15 @@
 </li>
                                     
 <li>
+    <a href="../../userguide/specparams/" class="dropdown-item">Spectral parameter files</a>
+</li>
+                                    
+<li>
     <a href="../../userguide/batch/" class="dropdown-item">Batch mode</a>
+</li>
+                                    
+<li>
+    <a href="../../userguide/jupyter/" class="dropdown-item">Using PCOT in Jupyter notebooks</a>
 </li>
                                     
 <li>
@@ -138,6 +146,10 @@
                                     
 <li>
     <a href="../../devguide/plugins/" class="dropdown-item">Writing PCOT plugins</a>
+</li>
+                                    
+<li>
+    <a href="../../devguide/config/" class="dropdown-item">The configuration system</a>
 </li>
                                     
 <li>
@@ -201,6 +213,10 @@
               <ul class="nav flex-column">
               </ul>
             </li>
+            <li class="nav-item" data-bs-level="2"><a href="#problems-with-pre-existing-python-packages" class="nav-link">Problems with pre-existing Python packages</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
               </ul>
             </li>
         </ul>
@@ -236,7 +252,16 @@ QLibraryPrivate::loadPlugin failed on &quot;...[stuff removed].. (libxcb-xineram
 on Windows when the <code>conda create...</code> command was run. This happened toward the end of
 the installation.</p>
 <p>To fix it, I just ran the command again - it installed OpenSSH correctly
-and I was able to proceed.</p></div>
+and I was able to proceed.</p>
+<h2 id="problems-with-pre-existing-python-packages">Problems with pre-existing Python packages</h2>
+<p>You may have pre-existing packages in your system level Python installation which conflict
+with those in Anaconda. Typically, this manifests as lots of errors when you run
+<code>poetry install</code>. To fix this, tell Anaconda not to look at your system install at all:</p>
+<pre><code>conda env config vars set PYTHONNOUSERSITE=1 -n pcot
+conda deactivate
+conda activate pcot
+</code></pre>
+<p>Then run <code>poetry install</code> again.</p></div>
             </div>
         </div>
 

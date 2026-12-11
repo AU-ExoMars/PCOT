@@ -104,7 +104,15 @@
 </li>
                                     
 <li>
+    <a href="../../userguide/specparams/" class="dropdown-item">Spectral parameter files</a>
+</li>
+                                    
+<li>
     <a href="../../userguide/batch/" class="dropdown-item">Batch mode</a>
+</li>
+                                    
+<li>
+    <a href="../../userguide/jupyter/" class="dropdown-item">Using PCOT in Jupyter notebooks</a>
 </li>
                                     
 <li>
@@ -141,6 +149,10 @@
 </li>
                                     
 <li>
+    <a href="../config/" class="dropdown-item">The configuration system</a>
+</li>
+                                    
+<li>
     <a href="./" class="dropdown-item active" aria-current="page">Node serialisation</a>
 </li>
                                     
@@ -164,7 +176,7 @@
                             </a>
                         </li>
                             <li class="nav-item">
-                                <a rel="prev" href="../plugins/" class="nav-link">
+                                <a rel="prev" href="../config/" class="nav-link">
                                     <i class="fa fa-arrow-left"></i> Previous
                                 </a>
                             </li>
@@ -238,7 +250,7 @@ place or haven't read <a href="../plugins/">Writing PCOT plugins</a>.</p>
 <h2 id="taggedaggregate-serialisation">TaggedAggregate serialisation</h2>
 <p>This is the method we use when we want to be able to edit the parameters of nodes in batch mode, using parameter files (see <a href="../../userguide/batch/">batch mode</a>). It is probably the best method to use because of this, but it is rather more complicated.</p>
 <p>We make use of <strong>tagged aggregate structures</strong>, which can be found in
-<code>pcot.utils.taggedaggregate</code>. These are dictionaries and lists, but
+<code>pcot.parameters.taggedaggregates</code>. These are dictionaries and lists, but
 each has a formal, typed structure with "tags" giving the names of the
 members, their types, and default values.</p>
 <p>Each is described by a type singleton object which provides descriptions of its elements (these are the "tags" in the name). Calling <code>create()</code> on the singleton builds an instance of the structure with all the values filled in with defaults.</p>
@@ -275,7 +287,7 @@ r.h = 30
 </code></pre>
 <div class="alert alert-info" role="alert">
 <p>Bear in mind that there are functions for generating rectangle and colour type object in
-pcot.utils.taggedaggregates: taggedColourType and taggedRectType. You probably shouldn't
+pcot.parameters.taggedaggregates: taggedColourType and taggedRectType. You probably shouldn't
 create a rectangle type yourself.</p>
 </div>
 <p>We can also specify that a parameter is another <code>TaggedDict</code>, allowing us to build complex nested structures. Here we nest the <code>taggedRectType</code> we defined above in another dict type:</p>
@@ -293,10 +305,10 @@ create a rectangle type yourself.</p>
 </code></pre>
 <p>We can then create our parameters and add a new default rect to the list:</p>
 <pre><code class="language-python">thing = taggedThingType.create()
-listOfThings.others.append_default()
+thing.others.append_default()
 </code></pre>
 <p>We can then access these items:</p>
-<pre><code class="language-python">print(taggedThingType.others.[0].x)
+<pre><code class="language-python">print(thing.others[0].x)
 </code></pre>
 <p>The <code>TaggedListType</code> constructor takes the following arguments:</p>
 <ul>
@@ -304,7 +316,7 @@ listOfThings.others.append_default()
 <li>Default length (if a list of aggregates) or default list (if a list of primitives)</li>
 <li>Optional default value to append when a new item is created, ignored for lists of aggregates which will create their own default item</li>
 </ul>
-<p>For more details on how to use these structures, read the tests in <code>tests/test_taggedaggs.py</code>.</p>
+<p>For more details on how to use these structures, read the tests in <code>tests/taggedaggs/test_taggedaggs.py</code>.</p>
 <p>You'll note that all the elements of a TaggedAggregate structure are JSON-serialisable<sup id="fnref:1"><a class="footnote-ref" href="#fn:1">1</a></sup>, although
 some can be numpy arrays. However, the nature of the structure allows defaults - and documentation -
 to be generated automatically.</p>
@@ -379,6 +391,46 @@ defining the colour <em>r,g,b</em> at value <em>x</em>. </p>
 Gradient object. They also handle a <em>preset</em> string which can override the
 data when set from a <a href="../../userguide/batch/">parameter file</a>.</p>
 <p><a href="../roi_ctas/">Regions of interest are a rather more complex example...</a></p>
+</div>
+<h3 id="problems-with-ctas">Problems with CTAS</h3>
+<p>CTAS means the node's state exists in two places: the node's own data (e.g. <code>node.roi</code>, <code>node.gradient</code>)
+and its <code>node.params</code>. Nothing keeps these in step automatically; they are only synchronised at
+particular times:</p>
+<ul>
+<li><strong>node data → params</strong> in <code>serialise()</code>, which runs whenever the document is saved or an undo point is
+  marked.</li>
+<li><strong>params → node data</strong> in <code>nodeDataFromParams()</code>, which runs when a node is deserialised (on load and
+  undo), and in the batch runner after a parameter file has modified the params.</li>
+</ul>
+<p>Between those points, one of the two copies may be out of date, and the node only ever uses its own data
+when it runs. This causes several problems.</p>
+<p><strong>Scripts that edit params.</strong> A Python script which loads a document, changes <code>node.params</code> and then
+calls <code>doc.run()</code> will find its changes are ignored. It must call <code>doc.graph.nodeDataFromParams()</code> first.
+But that rebuilds <em>every</em> CTAS node in the graph from its params, so any changes the script has made
+directly to node data (e.g. <code>node.roi.set(...)</code>) are lost unless they are made after that call. Saving
+has the opposite effect: <code>serialise()</code> overwrites any edits to the params with the node data. Each CTAS
+node's help text has a <em>Scripting</em> section which tells users which node data to edit instead.</p>
+<p><strong>Mixed params.</strong> Often only some of a node's params are CTAS - for example <em>manual register</em> rebuilds
+its point lists from <code>params.moving</code> and <code>params.fixed</code>, but reads <code>params.translate</code> directly in
+<code>perform()</code>. The ordinary params work as expected in scripts; only the CTAS ones are affected. Make sure
+the node's help text says which is which.</p>
+<p><strong><code>init()</code> must agree with the param defaults.</strong> A newly created node has default params, and whatever
+data <code>init()</code> creates. If those don't match, rebuilding from the params replaces the node's data with
+the defaults - which may not even be valid. For example, <em>stitch</em> sets up staggered image offsets in
+<code>init()</code>, but a list of points in a <code>TaggedListType</code> can only default to a number of <code>(0,0)</code> points, so
+the params started out with no offsets at all, and the node crashed when run after
+<code>nodeDataFromParams()</code>. The fix is to call <code>self.serialise(node)</code> at the end of <code>init()</code>, so the params
+start out as a copy of the initial data.</p>
+<p><strong>Don't share objects between params and node data.</strong> <code>nodeDataFromParams()</code> must build fresh node data,
+not refer to objects which could be shared. <em>colourmap</em> used to set <code>node.gradient</code> to the preset gradient
+object itself, so editing the node's gradient changed the preset for every other node; it now uses
+<code>copy.deepcopy</code>.</p>
+<div class="alert alert-danger" role="alert">
+<p>Attempts to make <code>doc.run()</code> synchronise the two copies automatically haven't worked, because when both
+have changed there's no way to tell which should win (see issue
+<a href="https://github.com/AU-ExoMars/PCOT/issues/101">#101</a>). The proper fix is probably to keep a single
+copy of the state. Until then, if your node's data can be stored directly in a TaggedAggregate, use plain
+TaggedAggregate serialisation instead of CTAS.</p>
 </div>
 <h2 id="autoserialisation">Autoserialisation</h2>
 <p>This is the serialisation method used for a few legacy nodes and nodes which don't require batch editing, like <em>comment</em>. </p>

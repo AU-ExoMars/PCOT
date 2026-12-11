@@ -104,7 +104,15 @@
 </li>
                                     
 <li>
+    <a href="../../userguide/specparams/" class="dropdown-item">Spectral parameter files</a>
+</li>
+                                    
+<li>
     <a href="../../userguide/batch/" class="dropdown-item">Batch mode</a>
+</li>
+                                    
+<li>
+    <a href="../../userguide/jupyter/" class="dropdown-item">Using PCOT in Jupyter notebooks</a>
 </li>
                                     
 <li>
@@ -138,6 +146,10 @@
                                     
 <li>
     <a href="../../devguide/plugins/" class="dropdown-item">Writing PCOT plugins</a>
+</li>
+                                    
+<li>
+    <a href="../../devguide/config/" class="dropdown-item">The configuration system</a>
 </li>
                                     
 <li>
@@ -193,6 +205,18 @@
             
             <li class="nav-item" data-bs-level="1"><a href="#installing-and-running-pcot" class="nav-link">Installing and running PCOT</a>
               <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#installing-with-pip" class="nav-link">Installing with pip</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#installing-from-the-repository" class="nav-link">Installing from the repository</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#updating-pcot" class="nav-link">Updating PCOT</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
             <li class="nav-item" data-bs-level="2"><a href="#running-pcot" class="nav-link">Running PCOT</a>
               <ul class="nav flex-column">
               </ul>
@@ -217,6 +241,23 @@
                     <div class="col-md-9" role="main">
 
 <h1 id="installing-and-running-pcot">Installing and running PCOT</h1>
+<p>There are two ways to install PCOT: with pip, which is simplest, or from the repository with
+Anaconda and Poetry, which you need if you want to change PCOT or follow the latest development
+version.</p>
+<h2 id="installing-with-pip">Installing with pip</h2>
+<p>PCOT can be installed from <a href="https://pypi.org/project/pcot/">PyPI</a> into any Python 3.11 or
+3.12 environment (a fresh virtual environment or Conda environment is best):</p>
+<pre><code class="language-shell">pip install pcot
+</code></pre>
+<p>You can then run <strong>pcot</strong> to start the application, or <code>import pcot</code> to use it as a library - for
+example from a <a href="../../userguide/jupyter/">Jupyter notebook</a>. To get updates, run
+<strong>pip install --upgrade pcot</strong>.</p>
+<p>A pip install doesn't include the camera data files, which describe each camera's filters, or
+the reflectance target data used for calibration. Download them from
+<a href="https://pcot.aber.ac.uk">pcot.aber.ac.uk</a> and put them somewhere convenient. The first time
+PCOT starts it will say it has no camera data and offer to let you choose a directory: choose
+the one holding the camera files. It will offer the same for the reflectance target data.</p>
+<h2 id="installing-from-the-repository">Installing from the repository</h2>
 <p>PCOT is a Python program (and library) with a number of dependencies,
 notably numpy and PySide6 (the official Python interface to Qt).
 We find the best way to manage these is to use
@@ -275,7 +316,7 @@ This will create an environment called <strong>pcot</strong> which uses Python 3
 the Poetry dependency and packaging manager. It may take some time.</li>
 <li>Activate the environment with <strong>conda activate pcot</strong>.</li>
 <li>Now run <strong>poetry install</strong>. This will set up all the packages PCOT is
-dependent on and install PCOT.</li>
+dependent on and install PCOT. See <a href="../issues/#problems-with-pre-existing-python-packages">issues</a> if you see errors here.</li>
 <li>You should now be able to run <strong>pcot</strong> to start the application.</li>
 </ul>
 <h3 id="installing-on-windows">Installing on Windows</h3>
@@ -288,9 +329,43 @@ This will create an environment called <strong>pcot</strong> which uses Python 3
 and packaging manager. It may take some time.</li>
 <li>Activate the environment with <strong>conda activate pcot</strong>.</li>
 <li>Now run <strong>poetry install</strong>. This will set up all the packages PCOT is dependent on and install
-PCOT.</li>
+PCOT. See <a href="../issues/#problems-with-pre-existing-python-packages">issues</a> if you see errors here.</li>
 <li>You should now be able to run <strong>pcot</strong> to start the application.</li>
 </ul>
+<h2 id="updating-pcot">Updating PCOT</h2>
+<p>If you installed PCOT with pip, run <strong>pip install --upgrade pcot</strong>.</p>
+<p>If you installed from the repository, you can usually upgrade PCOT just by running <strong>git pull</strong> in
+your PCOT directory, assuming you cloned it. If you downloaded it, you'll need to download
+the PCOT directory again.</p>
+<p>It's generally best to do <strong>poetry install</strong> once in a while to make sure
+all the packages are correct, and you must do it if <strong>poetry.lock</strong> has changed.</p>
+<h3 id="upgrading-to-110-mexico-cross-from-an-earlier-version">Upgrading to 1.1.0 MEXICO CROSS from an earlier version</h3>
+<p>PCOT 1.1.0 MEXICO CROSS uses newer versions of several packages, including PySide6 (6.9.3 to 6.12) and NumPy
+(1 to 2), so <strong>git pull</strong> alone isn't enough: you need <strong>poetry install</strong> as well. Letting Poetry
+upgrade PySide6 in place can leave it broken, because PySide6 is split into several packages which
+share files. PCOT then fails to start with an error importing PySide6 - on Windows, typically
+"DLL load failed while importing QtWidgets". To avoid this, remove the old PySide6 packages before
+running <strong>poetry install</strong>:</p>
+<pre><code class="language-shell">git pull
+conda activate pcot
+pip uninstall -y PySide6 PySide6_Essentials PySide6_Addons PySide6_Pdf PySide6_WebEngine shiboken6
+poetry install
+</code></pre>
+<p>pip will warn that some of these packages aren't installed; that's fine. The same commands will
+repair an environment which has already been broken by upgrading without them.</p>
+<h3 id="if-all-else-fails-recreate-the-environment">If all else fails: recreate the environment</h3>
+<p>If an update leaves PCOT not working and you can't fix it, you can always delete the Conda
+environment and create it again. This is also necessary <strong>if the Python version has changed</strong>.
+Your documents, settings and plugins are not stored in the environment, so they won't be affected.
+In your PCOT directory:</p>
+<pre><code class="language-shell">conda deactivate
+conda env remove -n pcot
+conda create -n pcot python=3.11 poetry
+conda activate pcot
+poetry install
+</code></pre>
+<p>If you run PCOT inside PyCharm, you will need to point it at the new environment - see
+<a href="#running-pcot-inside-pycharm">below</a>.</p>
 <!--- No longer necessary now that everything is in Pypi.
 ## One last step
 Because the **pds4-tools** package isn't in any Anaconda reposities yet,
