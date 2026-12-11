@@ -14,6 +14,19 @@ bit of info. You can look them up on the Megalithic Portal for more.
 
 ## 1.1.0 DATE TBD MEXICO CROSS
 
+**Upgrading from 1.0.0 LITTLE DENNIS in a repository install (i.e. cloned from github, not installed via Pypi):** this release uses newer versions of several
+packages, including PySide6 and NumPy, so `git pull` is not enough - you also need
+`poetry install`. Remove the old PySide6 packages first, or Poetry may leave PySide6 broken
+and PCOT won't start:
+
+```shell
+pip uninstall -y PySide6 PySide6_Essentials PySide6_Addons PySide6_Pdf PySide6_WebEngine shiboken6
+poetry install
+```
+
+If you still have problems, delete the Conda environment and create it again. See
+[Updating PCOT](gettingstarted/installrun.md#updating-pcot) for details.
+
 Changes
 
 * Images can now carry per-band *ancillary data*, such as exposure time. Multifile inputs read it
@@ -150,12 +163,13 @@ history, which can use a lot of memory with large images.
 could be. This includes PDS4 inputs (reading, the multiplier, rescanning and product selection), RGB
 debayering and camera settings, the ENVI gains and offsets option, multifile settings, and switching
 between input methods. An open input window now updates after any undo or redo.
-* PCOT now runs on Python 3.12 as well as 3.11, and no longer insists on exact versions of PySide6
-and OpenCV - any PySide6 from 6.9.3 and OpenCV from 4.10 can be used. PCOT can now also be
+* PCOT now runs on Python 3.12 as well as 3.11, and no longer insists on an exact version of
+OpenCV - any OpenCV from 4.10 can be used. PySide6 has moved from 6.9.3 to 6.12, and any 6.12.x
+release can be used. PCOT can now also be
 installed from PyPI with `pip install pcot` - see the installation instructions.
 * PCOT now uses NumPy 2, along with newer versions of scikit-image (0.26) and of the `proctools`
-and `passthrough` packages used to read PDS4 data. Update with `git pull` and `poetry install` as
-usual; the install will download these new versions. Results should be unchanged. Plugins which
+and `passthrough` packages used to read PDS4 data. Repository installs need `poetry install` to
+get these new versions - see the upgrading notes above. Results should be unchanged. Plugins which
 use NumPy directly may need changes for NumPy 2 - see the
 [NumPy 2 migration guide](https://numpy.org/devdocs/numpy_2_0_migration_guide.html).
 * In Jupyter notebooks, images now display themselves: if an image (or a `Datum` holding one) is the

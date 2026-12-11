@@ -98,6 +98,54 @@ and packaging manager. It may take some time.
 PCOT. See [issues](issues.md#problems-with-pre-existing-python-packages) if you see errors here.
 * You should now be able to run **pcot** to start the application.
 
+## Updating PCOT
+
+If you installed PCOT with pip, run **pip install --upgrade pcot**.
+
+If you installed from the repository, you can usually upgrade PCOT just by running **git pull** in
+your PCOT directory, assuming you cloned it. If you downloaded it, you'll need to download
+the PCOT directory again.
+
+It's generally best to do **poetry install** once in a while to make sure
+all the packages are correct, and you must do it if **poetry.lock** has changed.
+
+### Upgrading to 1.1.0 MEXICO CROSS from an earlier version
+
+PCOT 1.1.0 MEXICO CROSS uses newer versions of several packages, including PySide6 (6.9.3 to 6.12) and NumPy
+(1 to 2), so **git pull** alone isn't enough: you need **poetry install** as well. Letting Poetry
+upgrade PySide6 in place can leave it broken, because PySide6 is split into several packages which
+share files. PCOT then fails to start with an error importing PySide6 - on Windows, typically
+"DLL load failed while importing QtWidgets". To avoid this, remove the old PySide6 packages before
+running **poetry install**:
+
+```shell
+git pull
+conda activate pcot
+pip uninstall -y PySide6 PySide6_Essentials PySide6_Addons PySide6_Pdf PySide6_WebEngine shiboken6
+poetry install
+```
+
+pip will warn that some of these packages aren't installed; that's fine. The same commands will
+repair an environment which has already been broken by upgrading without them.
+
+### If all else fails: recreate the environment
+
+If an update leaves PCOT not working and you can't fix it, you can always delete the Conda
+environment and create it again. This is also necessary **if the Python version has changed**.
+Your documents, settings and plugins are not stored in the environment, so they won't be affected.
+In your PCOT directory:
+
+```shell
+conda deactivate
+conda env remove -n pcot
+conda create -n pcot python=3.11 poetry
+conda activate pcot
+poetry install
+```
+
+If you run PCOT inside PyCharm, you will need to point it at the new environment - see
+[below](#running-pcot-inside-pycharm).
+
 <!--- No longer necessary now that everything is in Pypi.
 ## One last step
 Because the **pds4-tools** package isn't in any Anaconda reposities yet,

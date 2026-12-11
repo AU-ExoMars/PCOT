@@ -18,7 +18,7 @@ to install and run PCOT and give you a tutorial covering the basics.
 * [Using the development branch](devbranch.md)
 
 ### Special topics
-* [Updating PCOT](update.md)
+* [Updating PCOT](../gettingstarted/installrun.md#updating-pcot)
 * [Using the multifile input to read multispectral data from BMP, PNG etc.](multifile.md)
 * [Using the *expr* node to perform mathematical operations](expr.md)
 * [Spectral parameter files](specparams.md) - adding your own parameters to the *spectral parameter* node

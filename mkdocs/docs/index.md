@@ -27,7 +27,7 @@ from the ExoMars PANCAM instrument - but we also support
 
 ## Updating 
 Existing PCOT installs can be updated by following the instructions
-[here](userguide/update.md).
+[here](gettingstarted/installrun.md#updating-pcot).
 
 ## The PCOT Cookbook
 
