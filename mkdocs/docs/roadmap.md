@@ -5,8 +5,9 @@ This is a very rough list of things that we know that we need to do.
 
 ## Coding
 
-* Cull nodes which can be *expr* functions
+* 
 * Reorganise the node palette
+* Improvements for scripting functionality
 * Improvements for automated pipeline functionality if required
 * Filter aberration
     * Filter aberration parameters need to be obtained and added to config
