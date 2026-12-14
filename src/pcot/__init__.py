@@ -63,6 +63,14 @@ def setup():
     """Call this to initialise PCOT. We could just call it here, but other things would break then.
     You'll see that main() calls it."""
 
+    # Headless runs (scripts, notebooks, pcotbatch) still need a QApplication: image export,
+    # ROI/annotation rendering (QPainter, QFont/QFontMetrics), QPixmap and the clipboard all
+    # require one. Do it first so that plugins and node types can rely on it. checkApp() also
+    # selects the offscreen platform on displayless Linux, and does nothing if the GUI has
+    # already created an app.
+    from pcot.app import checkApp
+    checkApp()
+
     # forces the file to be parsed, which uses decorators to register functions etc.
     import pcot.expressions.register
     # force import of builtin functions!
@@ -83,11 +91,6 @@ def setup():
     config.loadReflectances()
 
     spectralparameters.loadSpectralParameters()
-
-
-    # If we run without a GUI, we still need an application. This will provide that.
-    from pcot.app import checkApp
-    checkApp()
 
 
 logger = logging.getLogger(__name__)

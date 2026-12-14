@@ -10,8 +10,19 @@ from pcot.utils.colour import rgb2qcol
 
 logger = logging.getLogger(__name__)
 
-annotFont = QFont()
-annotFont.setFamily('Sans Serif')
+# Created on first use rather than at import: importing pcot loads this module before setup() has
+# created the QApplication, and fonts belong to the application.
+_annotFont: Optional[QFont] = None
+
+
+def getAnnotFont() -> QFont:
+    """Return the shared annotation font, creating it if necessary. Callers set its pixel size
+    before use, so don't rely on it having any particular size."""
+    global _annotFont
+    if _annotFont is None:
+        _annotFont = QFont()
+        _annotFont.setFamily('Sans Serif')
+    return _annotFont
 
 # I'm pretty sure this is now unecessary.
 def UNUSED_pixels2painter(v, p: QPainter):
@@ -35,6 +46,7 @@ def annotDrawText(p: QPainter,
 
     # see commit 2/11/25
     # annotFont.setPixelSize(pixels2painter(fontsize*2, p))
+    annotFont = getAnnotFont()
     annotFont.setPixelSize(fontsize*2)
     p.setFont(annotFont)
     metrics = QFontMetrics(annotFont)
@@ -124,6 +136,7 @@ class IndexedPointAnnotation(Annotation):
         fontsize = 15   # font size in on-screen pixels
         # see commit 2/11/25
         # annotFont.setPixelSize(pixels2painter(fontsize, p))
+        annotFont = getAnnotFont()
         annotFont.setPixelSize(fontsize)
         p.setFont(annotFont)
         p.drawText(x+r*2, y+r*2, f"{self.idx}")

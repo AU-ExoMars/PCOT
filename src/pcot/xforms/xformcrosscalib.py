@@ -12,7 +12,7 @@ from pcot.imagecube import ImageCube
 from pcot.parameters.taggedaggregates import TaggedDictType, TaggedListType, taggedPointListType
 from pcot.rois import ROICircle
 from pcot.utils import text
-from pcot.utils.annotations import Annotation, annotDrawText, annotFont, IndexedPointAnnotation
+from pcot.utils.annotations import Annotation, annotDrawText, IndexedPointAnnotation
 from pcot.xform import XFormType, xformtype, XFormException
 
 logger = logging.Logger(__name__)

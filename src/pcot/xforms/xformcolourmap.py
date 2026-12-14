@@ -15,7 +15,7 @@ from pcot.imagecube import ImageCube
 from pcot.parameters.taggedaggregates import TaggedDictType, TaggedListType, taggedColourType, taggedRectType, Maybe
 from pcot.rois import ROI
 from pcot.sources import MultiBandSource
-from pcot.utils.annotations import Annotation, annotFont
+from pcot.utils.annotations import Annotation, getAnnotFont
 from pcot.utils.colour import colDialog, rgb2qcol
 from pcot.utils.gradient import Gradient
 from pcot.xform import xformtype, XFormType, XFormException
@@ -260,6 +260,7 @@ class GradientLegend(Annotation):
 
         # see commit 2/11/25
         # fontsize = pixels2painter(fontscale, p)
+        annotFont = getAnnotFont()
         annotFont.setPixelSize(fontscale)
         p.setFont(annotFont)
         metrics = QFontMetrics(annotFont)

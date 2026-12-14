@@ -22,7 +22,7 @@ from pcot.rois import ROI, ROIBoundsException, ROIRect
 from pcot.sources import MultiBandSource, SourcesObtainable, Source
 from pcot.ancillary.bandancillary import BandAncillary
 from pcot.utils import annotations, debayering
-from pcot.utils.annotations import annotFont
+from pcot.utils.annotations import getAnnotFont
 from pcot.utils import image
 from itertools import filterfalse
 from pcot.utils.archive import FileArchive,ArchiveType
@@ -1103,7 +1103,7 @@ class ImageCube(SourcesObtainable):
         Will save and restore font because we might be doing font resizing"""
 
         oldFont = p.font()
-        p.setFont(annotFont)
+        p.setFont(getAnnotFont())
 
         rois = self._getROIList(onlyROI)
 
