@@ -37,7 +37,7 @@ To make a new release, follow this checklist.
 	8. Push the button!
 14. Upload the release to [PyPI](https://pypi.org/project/pcot/). This needs a PyPI API token for an
     owner of the project, in a `[pypi]` section of `~/.pypirc`.
-	1. Check out the release commit with a clean working tree, and delete any old files in **dist**
+	1. Check out the release commit with a clean working tree, and delete any old **pcot** files in **dist** (leave other packages' files there alone)
 	2. Run **poetry build**, which creates a wheel and a source archive in **dist**
 	3. Run `twine check dist/*` to check the package metadata
 	4. Run `twine upload dist/pcot-x.x.x-py3-none-any.whl dist/pcot-x.x.x.tar.gz`
